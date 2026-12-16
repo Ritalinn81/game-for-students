@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ผจญภัยสังคมศึกษา ป.3 3D | 3D Endless Runner Educational Game</title>
+    <!-- Fonts: Prompt & Kanit for Thai Modern Game UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ==========================================================================
+           STYLE.CSS - Custom 3D Game UI, Glassmorphism, Animations & Responsive
+           ========================================================================== */
+        :root {
+            --primary: #0ea5e9;
+            --secondary: #8b5cf6;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark-bg: rgba(15, 23, 42, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Prompt', sans-serif;
+            background: #0f172a;
+            color: #ffffff;
+        }
+
+        h1, h2, h3, .game-font {
+            font-family: 'Kanit', sans-serif;
+        }
+
+        /* 3D Canvas Fullscreen */
+        #game-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+        }
+
+        /* UI Overlay Layer */
+        #ui-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .interactive {
+            pointer-events: auto;
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.82) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.14);
+            transform: translateY(-2px);
+            border-color: rgba(56, 189, 248, 0.5);
+        }
+
+        /* 3D Glossy Game Buttons */
+        .btn-3d {
+            position: relative;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border-radius: 16px;
+            transition: all 0.15s ease;
+            transform: translateY(0);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-3d:active {
+            transform: translateY(4px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            box-shadow: 0 6px 0 #0369a1, 0 12px 20px rgba(2, 132, 199, 0.4);
+            border: 1px solid #7dd3fc;
+            color: white;
+        }
+        .btn-primary:active { box-shadow: 0 2px 0 #0369a1, 0 4px 10px rgba(2, 132, 199, 0.4); }
+
+        .btn-success {
+            background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+            box-shadow: 0 6px 0 #047857, 0 12px 20px rgba(5, 150, 105, 0.4);
+            border: 1px solid #6ee7b7;
+            color: white;
+        }
+        .btn-success:active { box-shadow: 0 2px 0 #047857; }
+
+        .btn-warning {
+            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            box-shadow: 0 6px 0 #b45309, 0 12px 20px rgba(217, 119, 6, 0.4);
+            border: 1px solid #fde68a;
+            color: #1e293b;
+        }
+        .btn-warning:active { box-shadow: 0 2px 0 #b45309; }
+
+        .btn-purple {
+            background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+            box-shadow: 0 6px 0 #5b21b6, 0 12px 20px rgba(124, 58, 237, 0.4);
+            border: 1px solid #ddd6fe;
+            color: white;
+        }
+        .btn-purple:active { box-shadow: 0 2px 0 #5b21b6; }
+
+        .btn-danger {
+            background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+            box-shadow: 0 6px 0 #991b1b, 0 12px 20px rgba(220, 38, 38, 0.4);
+            border: 1px solid #fecaca;
+            color: white;
+        }
+        .btn-danger:active { box-shadow: 0 2px 0 #991b1b; }
+
+        /* Title Gradient & Glow */
+        .title-gradient {
+            background: linear-gradient(to right, #fde047, #38bdf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 12px rgba(56, 189, 248, 0.4));
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(168, 85, 247, 0.8); }
+        }
+        .pulse-glow { animation: pulseGlow 2s infinite; }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .pop-in { animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        /* Custom Scrollbar for Modals & Teacher Mode */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.5); border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.8); }
+
+        /* Mobile On-Screen Controls */
+        .touch-btn {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(56, 189, 248, 0.5);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            transition: transform 0.1s, background 0.1s;
+        }
+        .touch-btn:active {
+            transform: scale(0.9);
+            background: rgba(56, 189, 248, 0.4);
+        }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D WebGL Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Toast / Achievement Notification Area -->
+    <div id="toast-container"></div>
+
+    <!-- Main UI Layer -->
+    <div id="ui-layer">
+
+        <!-- Top Global Audio & Quick Status Bar (Always Accessible) -->
+        <div class="fixed top-3 right-3 z-50 flex items-center gap-2 interactive">
+            <button id="btn-toggle-sound" onclick="AudioEngine.toggleMute()" class="w-11 h-11 rounded-full glass-panel flex items-center justify-center text-sky-300 hover:text-white hover:scale-105 transition shadow-lg" title="เปิด/ปิดเสียง">
+                <i id="sound-icon" class="fas fa-volume-up text-lg"></i>
+            </button>
+        </div>
+
+        <!-- =====================================================================
+             1. MAIN MENU SCREEN
+             ===================================================================== -->
+        <div id="screen-menu" class="w-full h-full flex flex-col items-center justify-center p-4 interactive">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-xl w-full text-center pop-in relative overflow-hidden">
+                <!-- Decorative Top Badge -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs sm:text-sm font-semibold mb-3">
+                    <i class="fas fa-graduation-cap"></i> กลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม • ป.3
+                </div>
+
+                <!-- Game Title -->
+                <h1 class="text-3xl sm:text-5xl font-extrabold title-gradient mb-2 leading-tight animate-float">
+                    ผจญภัยสังคมศึกษา ป.3 3D
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base mb-5">
+                    วิ่งตะลุยชุมชนไทยแห่งอนาคต เก็บเหรียญ หลบสิ่งกีดขวาง และพิชิตคำถาม 80 ข้อ!
+                </p>
+
+                <!-- High Score & Selected Character Banner -->
+                <div class="grid grid-cols-2 gap-3 mb-6">
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="text-xs text-slate-400">คะแนนสูงสุด (High Score)</div>
+                            <div id="menu-highscore" class="text-lg font-bold text-amber-300">0</div>
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-center gap-3 cursor-pointer" onclick="UI.showScreen('screen-character')">
+                        <div id="menu-char-icon" class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-xl">
+                            👦
+                        </div>
+                        <div class="text-left">
+                            <div class="text-xs text-slate-400">ตัวละครที่เลือก</div>
+                            <div id="menu-char-name" class="text-sm sm:text-base font-bold text-sky-300 truncate max-w-[120px]">น้องต้นกล้า</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primary Start Button -->
+                <button onclick="Game.start()" class="btn-3d btn-success w-full py-4 text-xl sm:text-2xl mb-4 pulse-glow">
+                    <i class="fas fa-play"></i> เริ่มผจญภัย (START GAME)
+                </button>
+
+                <!-- Secondary Navigation Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-sm">
+                    <button onclick="UI.showScreen('screen-character')" class="btn-3d btn-primary py-3 px-2">
+                        <i class="fas fa-user-astronaut"></i> เลือกตัวละคร
+                    </button>
+                    <button onclick="UI.showScreen('screen-howto')" class="btn-3d btn-warning py-3 px-2">
+                        <i class="fas fa-book-open"></i> วิธีเล่น
+                    </button>
+                    <button onclick="UI.openLeaderboard()" class="btn-3d btn-purple py-3 px-2">
+                        <i class="fas fa-medal"></i> อันดับ & รางวัล
+                    </button>
+                    <button onclick="UI.openTeacherMode()" class="btn-3d bg-slate-700 hover:bg-slate-600 border border-slate-500 shadow-[0_5px_0_#334155] text-white py-3 px-2 col-span-2 sm:col-span-3">
+                        <i class="fas fa-chalkboard-teacher text-amber-400"></i> โหมดคุณครู (คลังคำถาม <span id="menu-q-count">80</span> ข้อ)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             2. SELECT CHARACTER SCREEN
+             ===================================================================== -->
+        <div id="screen-character" class="hidden w-full h-full flex flex-col items-center justify-center p-4 interactive">
+            <div class="glass-panel rounded-3xl p-6 max-w-3xl w-full pop-in max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-sky-300"><i class="fas fa-users mr-2"></i>เลือกตัวละครนักผจญภัย</h2>
+                    <button onclick="UI.showScreen('screen-menu')" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-slate-600 flex items-center justify-center">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <!-- Character 1: น้องต้นกล้า -->
+                    <div id="char-card-0" onclick="Game.selectCharacter(0)" class="glass-card rounded-2xl p-4 cursor-pointer text-center border-2 border-sky-400 bg-sky-500/15">
+                        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-4xl mb-3 shadow-lg">
+                            👦
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-1">น้องต้นกล้า</h3>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs bg-sky-500/30 text-sky-200 mb-2">นักเรียนไทยหัวใจรักษ์โลก</span>
+                        <p class="text-xs text-slate-300 mb-3">คล่องแคล่ว ว่องไว พร้อมเรียนรู้ทุกสาระวิชาสังคมศึกษา</p>
+                        <div class="text-xs font-semibold text-emerald-400"><i class="fas fa-bolt"></i> สกิลพิเศษ: โบนัสคะแนนวิ่ง +10%</div>
+                    </div>
+
+                    <!-- Character 2: น้องมะลิ -->
+                    <div id="char-card-1" onclick="Game.selectCharacter(1)" class="glass-card rounded-2xl p-4 cursor-pointer text-center border-2 border-transparent">
+                        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-pink-400 to-rose-600 flex items-center justify-center text-4xl mb-3 shadow-lg">
+                            👧
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-1">น้องมะลิ</h3>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs bg-pink-500/30 text-pink-200 mb-2">ชุดไทยประยุกต์แสนสดใส</span>
+                        <p class="text-xs text-slate-300 mb-3">สืบสานวัฒนธรรมไทย อ่อนโยนแต่ปราดเปรียวทุกสนาม</p>
+                        <div class="text-xs font-semibold text-amber-400"><i class="fas fa-coins"></i> สกิลพิเศษ: เหรียญทองมีค่า +20%</div>
+                    </div>
+
+                    <!-- Character 3: หุ่นยนต์พี่รู้รอบ -->
+                    <div id="char-card-2" onclick="Game.selectCharacter(2)" class="glass-card rounded-2xl p-4 cursor-pointer text-center border-2 border-transparent">
+                        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-purple-400 to-indigo-600 flex items-center justify-center text-4xl mb-3 shadow-lg">
+                            🤖
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-1">หุ่นยนต์พี่รู้รอบ</h3>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs bg-purple-500/30 text-purple-200 mb-2">AI ผู้ช่วยการเรียนรู้ 3D</span>
+                        <p class="text-xs text-slate-300 mb-3">หุ่นยนต์อัจฉริยะจากโลกอนาคต รอบรู้ประวัติศาสตร์และภูมิศาสตร์</p>
+                        <div class="text-xs font-semibold text-sky-400"><i class="fas fa-clock"></i> สกิลพิเศษ: เวลาตอบคำถาม +3 วินาที</div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center">
+                    <button onclick="UI.showScreen('screen-menu')" class="btn-3d btn-success px-8 py-3 text-lg">
+                        <i class="fas fa-check"></i> ยืนยันตัวละคร
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             3. HOW TO PLAY SCREEN
+             ===================================================================== -->
+        <div id="screen-howto" class="hidden w-full h-full flex flex-col items-center justify-center p-4 interactive">
+            <div class="glass-panel rounded-3xl p-6 max-w-2xl w-full pop-in max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-amber-300"><i class="fas fa-gamepad mr-2"></i>วิธีการเล่นและกติกา</h2>
+                    <button onclick="UI.showScreen('screen-menu')" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-slate-600 flex items-center justify-center">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4 text-sm sm:text-base text-slate-200 mb-6">
+                    <div class="glass-card rounded-2xl p-4">
+                        <h3 class="font-bold text-sky-300 mb-2"><i class="fas fa-keyboard mr-2"></i>การควบคุมตัวละคร</h3>
+                        <ul class="space-y-1.5 text-sm">
+                            <li><span class="text-amber-300 font-semibold">คอมพิวเตอร์:</span> กดปุ่ม <kbd class="px-2 py-0.5 bg-slate-700 rounded">←</kbd> <kbd class="px-2 py-0.5 bg-slate-700 rounded">→</kbd> (หรือ A / D) เพื่อเปลี่ยนเลน และ <kbd class="px-2 py-0.5 bg-slate-700 rounded">Spacebar</kbd> หรือ <kbd class="px-2 py-0.5 bg-slate-700 rounded">↑</kbd> เพื่อกระโดด</li>
+                            <li><span class="text-amber-300 font-semibold">มือถือ / แท็บเล็ต:</span> ปัดหน้าจอ (Swipe) ซ้าย / ขวา / ขึ้น หรือกดปุ่มลูกศรบนหน้าจอ</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-4">
+                        <h3 class="font-bold text-emerald-300 mb-2"><i class="fas fa-star mr-2"></i>ไอเทมและระบบการเรียนรู้</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                            <div class="flex items-center gap-2"><span class="text-xl">🪙</span> <b>เหรียญทอง:</b> สะสมเพิ่มคะแนนและเหรียญ</div>
+                            <div class="flex items-center gap-2"><span class="text-xl">📘</span> <b>ลูกแก้วความรู้:</b> เปิดคำถามสังคมศึกษา ป.3 ตอบถูกได้โบนัสใหญ่ + โล่ป้องกัน!</div>
+                            <div class="flex items-center gap-2"><span class="text-xl">🛡️</span> <b>โล่พลัง:</b> ป้องกันการชนสิ่งกีดขวางได้ 1 ครั้ง</div>
+                            <div class="flex items-center gap-2"><span class="text-xl">🧲</span> <b>แม่เหล็ก:</b> ดูดเหรียญทั้งหมดเข้าหาตัวอัตโนมัติ</div>
+                            <div class="flex items-center gap-2"><span class="text-xl">⚡</span> <b>คูณ 2 (2X):</b> เพิ่มคะแนนทุกอย่างเป็น 2 เท่าชั่วคราว</div>
+                            <div class="flex items-center gap-2"><span class="text-xl">🚧</span> <b>สิ่งกีดขวาง:</b> กระโดดข้ามหรือเปลี่ยนเลนหลบให้ทัน</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="UI.showScreen('screen-menu')" class="btn-3d btn-primary px-8 py-3">
+                        เข้าใจแล้ว ลุยเลย!
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             4. GAMEPLAY HUD (HEAD-UP DISPLAY)
+             ===================================================================== -->
+        <div id="screen-hud" class="hidden w-full h-full flex flex-col justify-between p-3 sm:p-5">
+            <!-- Top HUD Stats -->
+            <div class="flex flex-wrap items-start justify-between gap-2 pr-12">
+                <!-- Left: Score, Knowledge Score, Distance -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
+                        <i class="fas fa-star text-amber-400 text-lg"></i>
+                        <div>
+                            <div class="text-[10px] uppercase text-slate-400 leading-none">Score</div>
+                            <div id="hud-score" class="text-base sm:text-xl font-extrabold text-white leading-tight">0</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
+                        <i class="fas fa-coins text-yellow-400 text-lg"></i>
+                        <div>
+                            <div class="text-[10px] uppercase text-slate-400 leading-none">Coins</div>
+                            <div id="hud-coins" class="text-base sm:text-xl font-extrabold text-yellow-300 leading-tight">0</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
+                        <i class="fas fa-brain text-sky-400 text-lg"></i>
+                        <div>
+                            <div class="text-[10px] uppercase text-slate-400 leading-none">ความรู้ (XP)</div>
+                            <div id="hud-knowledge" class="text-base sm:text-xl font-extrabold text-sky-300 leading-tight">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Distance, Level & Pause Button -->
+                <div class="flex items-center gap-2 interactive">
+                    <div class="glass-panel rounded-2xl px-3.5 py-2 text-right hidden sm:block">
+                        <div class="text-[10px] uppercase text-slate-400 leading-none">ระยะทาง / เลเวล</div>
+                        <div class="text-sm font-bold text-emerald-300">
+                            <span id="hud-distance">0</span>m • Lv.<span id="hud-level">1</span>
+                        </div>
+                    </div>
+
+                    <button onclick="Game.pause()" class="w-11 h-11 rounded-2xl glass-panel flex items-center justify-center text-white hover:bg-slate-700 transition">
+                        <i class="fas fa-pause"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Distance/Level Pill & Active Power-Ups Bar -->
+            <div class="flex flex-col items-center gap-2 my-auto pointer-events-none">
+                <div class="sm:hidden glass-panel rounded-full px-3 py-1 text-xs font-bold text-emerald-300">
+                    ระยะทาง <span id="hud-distance-mobile">0</span>m • Lv.<span id="hud-level-mobile">1</span>
+                </div>
+                <!-- Active Powerup Badges -->
+                <div id="hud-powerups" class="flex flex-wrap justify-center gap-2"></div>
+            </div>
+
+            <!-- Bottom On-Screen Touch Controls (Visible on Mobile/Tablet or Small Screens) -->
+            <div class="flex items-center justify-between gap-4 pb-2 sm:pb-4 md:opacity-75 hover:opacity-100 transition interactive">
+                <button id="touch-left" class="touch-btn w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-sky-300">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button id="touch-jump" class="touch-btn px-8 h-16 sm:h-20 rounded-2xl flex items-center justify-center gap-2 text-lg sm:text-xl font-bold text-amber-300">
+                    <i class="fas fa-arrow-up"></i> กระโดด
+                </button>
+                <button id="touch-right" class="touch-btn w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-sky-300">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             5. QUESTION MODAL (QUIZ SYSTEM)
+             ===================================================================== -->
+        <div id="screen-question" class="hidden w-full h-full flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-sm interactive">
+            <div class="glass-panel rounded-3xl p-5 sm:p-7 max-w-2xl w-full pop-in border-2 border-sky-400/50 max-h-[94vh] overflow-y-auto">
+                <!-- Header: Category, Difficulty & Timer -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span id="q-category" class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/30 text-purple-200 border border-purple-400/40">
+                            สาระภูมิศาสตร์
+                        </span>
+                        <span id="q-difficulty" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/30 text-emerald-200 border border-emerald-400/40">
+                            ระดับ: ง่าย
+                        </span>
+                    </div>
+
+                    <!-- Countdown Timer -->
+                    <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800 border border-amber-400/50">
+                        <i class="fas fa-hourglass-half text-amber-400 animate-spin"></i>
+                        <span id="q-timer" class="font-extrabold text-amber-300 text-base">15</span>
+                        <span class="text-xs text-slate-300">วินาที</span>
+                    </div>
+                </div>
+
+                <!-- Question Text -->
+                <div class="bg-slate-900/70 rounded-2xl p-4 sm:p-5 border border-white/10 mb-4">
+                    <div class="text-xs text-sky-400 font-semibold mb-1"><i class="fas fa-question-circle mr-1"></i>คำถามท้าทายความรู้สังคมศึกษา ป.3</div>
+                    <h3 id="q-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
+                        กำลังโหลดคำถาม...
+                    </h3>
+                </div>
+
+                <!-- 4 Choices Grid -->
+                <div id="q-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- Feedback & Explanation Box (Hidden until answered) -->
+                <div id="q-feedback" class="hidden rounded-2xl p-4 mb-4 border">
+                    <div id="q-feedback-title" class="font-bold text-lg mb-1"></div>
+                    <p id="q-feedback-exp" class="text-sm text-slate-200 leading-relaxed"></p>
+                </div>
+
+                <!-- Continue Button (Shown after answering) -->
+                <div id="q-continue-wrap" class="hidden text-center">
+                    <button onclick="QuizSystem.resumeGame()" class="btn-3d btn-success px-8 py-3 text-lg w-full sm:w-auto">
+                        <i class="fas fa-running"></i> วิ่งผจญภัยต่อ!
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             6. PAUSE MODAL
+             ===================================================================== -->
+        <div id="screen-pause" class="hidden w-full h-full flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm interactive">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center pop-in">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl mb-3">
+                    <i class="fas fa-pause"></i>
+                </div>
+                <h2 class="text-3xl font-extrabold text-white mb-2">หยุดเกมชั่วคราว</h2>
+                <p class="text-slate-300 text-sm mb-6">พักหายใจสักครู่ แล้วกลับมาลุยต่อกันเถอะ!</p>
+
+                <div class="space-y-3">
+                    <button onclick="Game.resume()" class="btn-3d btn-success w-full py-3.5 text-lg">
+                        <i class="fas fa-play"></i> เล่นต่อ (Resume)
+                    </button>
+                    <button onclick="Game.start()" class="btn-3d btn-primary w-full py-3.5 text-lg">
+                        <i class="fas fa-redo"></i> เริ่มรอบใหม่ (Restart)
+                    </button>
+                    <button onclick="Game.quitToMenu()" class="btn-3d btn-danger w-full py-3.5 text-lg">
+                        <i class="fas fa-home"></i> กลับหน้าหลัก (Main Menu)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             7. GAME OVER SCREEN
+             ===================================================================== -->
+        <div id="screen-gameover" class="hidden w-full h-full flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md interactive">
+            <div class="glass-panel rounded-3xl p-6 sm:p-7 max-w-lg w-full text-center pop-in max-h-[92vh] overflow-y-auto">
+                <div class="inline-block px-4 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold mb-2">
+                    จบการผจญภัยรอบนี้!
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-1">สรุปผลการเรียนรู้</h2>
+                <div id="go-new-record" class="hidden text-amber-300 font-bold text-sm mb-3 animate-bounce">
+                    🎉 ทำลายสถิติสูงสุดใหม่ (NEW HIGH SCORE)! 🎉
+                </div>
+
+                <!-- Summary Stats Grid -->
+                <div class="grid grid-cols-2 gap-3 my-4 text-left">
+                    <div class="glass-card rounded-2xl p-3">
+                        <div class="text-xs text-slate-400">คะแนนรวม (Total Score)</div>
+                        <div id="go-score" class="text-2xl font-extrabold text-amber-300">0</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3">
+                        <div class="text-xs text-slate-400">คะแนนความรู้ (Knowledge)</div>
+                        <div id="go-knowledge" class="text-2xl font-extrabold text-sky-300">0</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3">
+                        <div class="text-xs text-slate-400">ระยะทางที่วิ่งได้</div>
+                        <div class="text-xl font-bold text-emerald-300"><span id="go-distance">0</span> เมตร</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3">
+                        <div class="text-xs text-slate-400">เหรียญ & ตอบถูก</div>
+                        <div class="text-base font-bold text-yellow-300">🪙 <span id="go-coins">0</span> • ✅ <span id="go-correct">0</span> ข้อ</div>
+                    </div>
+                </div>
+
+                <!-- Save to Leaderboard Form -->
+                <div id="go-save-box" class="bg-slate-900/70 rounded-2xl p-3.5 border border-sky-500/30 mb-5">
+                    <label class="block text-xs text-sky-300 font-semibold mb-2 text-left">
+                        <i class="fas fa-pen mr-1"></i>บันทึกชื่อลงตารางอันดับ (Leaderboard):
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="player-name-input" maxlength="18" placeholder="พิมพ์ชื่อเล่นของนักเรียน..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white text-sm focus:outline-none focus:border-sky-400">
+                        <button id="btn-save-score" onclick="UI.saveCurrentScore()" class="btn-3d btn-warning px-4 py-2 text-sm">
+                            บันทึก
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="Game.start()" class="btn-3d btn-success py-3.5 text-base sm:text-lg">
+                        <i class="fas fa-redo"></i> เล่นอีกครั้ง
+                    </button>
+                    <button onclick="Game.quitToMenu()" class="btn-3d btn-primary py-3.5 text-base sm:text-lg">
+                        <i class="fas fa-home"></i> หน้าหลัก
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             8. LEADERBOARD & ACHIEVEMENTS MODAL
+             ===================================================================== -->
+        <div id="screen-leaderboard" class="hidden w-full h-full flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm interactive">
+            <div class="glass-panel rounded-3xl p-5 sm:p-7 max-w-3xl w-full pop-in max-h-[90vh] flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-purple-300"><i class="fas fa-trophy text-amber-400 mr-2"></i>อันดับผู้เล่น & ความสำเร็จ</h2>
+                    <button onclick="UI.showScreen('screen-menu')" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-slate-600 flex items-center justify-center">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex gap-2 mb-4">
+                    <button id="tab-lb" onclick="UI.switchLeaderboardTab('lb')" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-sky-500 text-white">
+                        <i class="fas fa-list-ol mr-1"></i> ตารางอันดับ (Leaderboard)
+                    </button>
+                    <button id="tab-ach" onclick="UI.switchLeaderboardTab('ach')" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-800 text-slate-300">
+                        <i class="fas fa-award mr-1"></i> ความสำเร็จ (<span id="ach-progress-text">0/8</span>)
+                    </button>
+                </div>
+
+                <!-- Leaderboard Content -->
+                <div id="content-lb" class="overflow-y-auto flex-1 pr-1 space-y-2">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Achievements Content -->
+                <div id="content-ach" class="hidden overflow-y-auto flex-1 pr-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             9. TEACHER MODE MODAL (CRUD + JSON IMPORT/EXPORT)
+             ===================================================================== -->
+        <div id="screen-teacher" class="hidden w-full h-full flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md interactive">
+            <div class="glass-panel rounded-3xl p-4 sm:p-6 max-w-5xl w-full pop-in h-[92vh] flex flex-col">
+                <!-- Header -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/15">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-amber-300">
+                            <i class="fas fa-chalkboard-teacher mr-2"></i>โหมดคุณครู: จัดการคลังคำถามสังคมศึกษา ป.3
+                        </h2>
+                        <p class="text-xs text-slate-300">เพิ่ม แก้ไข ลบ นำเข้า/ส่งออกไฟล์ JSON ได้ทันที (บันทึกอัตโนมัติในเบราว์เซอร์)</p>
+                    </div>
+                    <button onclick="UI.showScreen('screen-menu')" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-slate-600 flex items-center justify-center">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- Toolbar: Search, Filter & Action Buttons -->
+                <div class="flex flex-wrap items-center justify-between gap-2 my-3">
+                    <div class="flex flex-wrap items-center gap-2 flex-1">
+                        <input type="text" id="teacher-search" oninput="TeacherUI.renderList()" placeholder="🔍 ค้นหาคำถาม..." class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-sm text-white w-full sm:w-56 focus:outline-none focus:border-sky-400">
+                        <select id="teacher-filter-diff" onchange="TeacherUI.renderList()" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-sm text-white">
+                            <option value="all">ทุกระดับความยาก</option>
+                            <option value="ง่าย">ง่าย</option>
+                            <option value="ปานกลาง">ปานกลาง</option>
+                            <option value="ยาก">ยาก</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="TeacherUI.openForm()" class="btn-3d btn-success px-3.5 py-2 text-xs sm:text-sm">
+                            <i class="fas fa-plus"></i> เพิ่มคำถามใหม่
+                        </button>
+                        <button onclick="TeacherUI.exportJSON()" class="btn-3d btn-primary px-3 py-2 text-xs sm:text-sm" title="ส่งออกเป็นไฟล์ JSON">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                        <label class="btn-3d btn-purple px-3 py-2 text-xs sm:text-sm cursor-pointer" title="นำเข้าจากไฟล์ JSON">
+                            <i class="fas fa-upload"></i> Import
+                            <input type="file" accept=".json" onchange="TeacherUI.importJSON(event)" class="hidden">
+                        </label>
+                        <button onclick="TeacherUI.confirmReset()" class="btn-3d btn-danger px-3 py-2 text-xs sm:text-sm" title="รีเซ็ตกลับเป็น 80 ข้อเริ่มต้น">
+                            <i class="fas fa-undo"></i> รีเซ็ต 80 ข้อ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add/Edit Question Form (Collapsible) -->
+                <div id="teacher-form-box" class="hidden bg-slate-900/90 border border-sky-400/50 rounded-2xl p-4 mb-3 overflow-y-auto max-h-[55vh]">
+                    <h3 id="teacher-form-title" class="font-bold text-sky-300 mb-3 text-base">เพิ่มคำถามใหม่</h3>
+                    <input type="hidden" id="tf-id">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs text-slate-400 mb-1">โจทย์คำถาม *</label>
+                            <input type="text" id="tf-question" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white" placeholder="พิมพ์คำถาม...">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">สาระการเรียนรู้</label>
+                            <select id="tf-category" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white">
+                                <option value="ศาสนา ศีลธรรม จริยธรรม">ศาสนา ศีลธรรม จริยธรรม</option>
+                                <option value="หน้าที่พลเมืองฯ">หน้าที่พลเมือง วัฒนธรรมฯ</option>
+                                <option value="เศรษฐศาสตร์">เศรษฐศาสตร์</option>
+                                <option value="ประวัติศาสตร์">ประวัติศาสตร์</option>
+                                <option value="ภูมิศาสตร์">ภูมิศาสตร์</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">ระดับความยาก</label>
+                            <select id="tf-difficulty" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white">
+                                <option value="ง่าย">ง่าย</option>
+                                <option value="ปานกลาง">ปานกลาง</option>
+                                <option value="ยาก">ยาก</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">ตัวเลือก ก (Index 0) *</label>
+                            <input type="text" id="tf-opt0" class="w-full px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">ตัวเลือก ข (Index 1) *</label>
+                            <input type="text" id="tf-opt1" class="w-full px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">ตัวเลือก ค (Index 2) *</label>
+                            <input type="text" id="tf-opt2" class="w-full px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">ตัวเลือก ง (Index 3) *</label>
+                            <input type="text" id="tf-opt3" class="w-full px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">ข้อที่ถูกต้อง</label>
+                            <select id="tf-answer" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-emerald-500 text-emerald-300 font-bold">
+                                <option value="0">ตัวเลือก ก</option>
+                                <option value="1">ตัวเลือก ข</option>
+                                <option value="2">ตัวเลือก ค</option>
+                                <option value="3">ตัวเลือก ง</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">คำอธิบายเฉลย *</label>
+                            <input type="text" id="tf-explanation" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white" placeholder="คำอธิบายสั้นๆ เมื่อนักเรียนตอบ...">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 mt-3">
+                        <button onclick="TeacherUI.closeForm()" class="px-4 py-2 rounded-xl bg-slate-700 text-sm">ยกเลิก</button>
+                        <button onclick="TeacherUI.saveQuestion()" class="btn-3d btn-success px-5 py-2 text-sm">บันทึกคำถาม</button>
+                    </div>
+                </div>
+
+                <!-- Custom Inline Confirmation Bar (Replaces confirm()) -->
+                <div id="teacher-confirm-bar" class="hidden bg-rose-950/90 border border-rose-500 rounded-2xl p-3 mb-3 flex items-center justify-between gap-2">
+                    <span id="teacher-confirm-text" class="text-sm text-rose-200 font-semibold">ยืนยันการดำเนินการ?</span>
+                    <div class="flex gap-2">
+                        <button onclick="TeacherUI.cancelConfirm()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-xs">ยกเลิก</button>
+                        <button id="teacher-confirm-yes" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">ยืนยัน</button>
+                    </div>
+                </div>
+
+                <!-- Questions List -->
+                <div id="teacher-q-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==========================================================================
+         GAME.JS - Complete 3D Engine, Web Audio, 80 Questions & Game Logic
+         ========================================================================== -->
+    <script>
+        /**
+         * ========================================================================
+         * 1. SOUND SYNTHESIZER (WEB AUDIO API - NO EXTERNAL MP3 NEEDED)
+         * ========================================================================
+         */
+        const AudioEngine = {
+            ctx: null,
+            muted: false,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            toggleMute() {
+                this.muted = !this.muted;
+                const icon = document.getElementById('sound-icon');
+                icon.className = this.muted ? 'fas fa-volume-mute text-rose-400 text-lg' : 'fas fa-volume-up text-sky-300 text-lg';
+                UI.showToast(this.muted ? 'ปิดเสียงแล้ว' : 'เปิดเสียงแล้ว', 'info');
+            },
+
+            playTone(freq, type, duration, vol = 0.15, slideTo = null) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    if (slideTo) {
+                        osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) { /* Ignore audio autoplay restrictions before gesture */ }
+            },
+
+            playJump() { this.playTone(260, 'sine', 0.22, 0.18, 620); },
+            playLane() { this.playTone(320, 'triangle', 0.1, 0.12, 420); },
+            playCoin() {
+                this.playTone(987.77, 'sine', 0.08, 0.14);
+                setTimeout(() => this.playTone(1318.51, 'sine', 0.16, 0.14), 65);
+            },
+            playPowerup() {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                    setTimeout(() => this.playTone(f, 'triangle', 0.15, 0.16), i * 60);
+                });
+            },
+            playCorrect() {
+                [587.33, 783.99, 987.77, 1174.66].forEach((f, i) => {
+                    setTimeout(() => this.playTone(f, 'sine', 0.18, 0.18), i * 80);
+                });
+            },
+            playWrong() {
+                this.playTone(220, 'sawtooth', 0.25, 0.16, 140);
+                setTimeout(() => this.playTone(170, 'sawtooth', 0.3, 0.16, 110), 180);
+            },
+            playCrash() {
+                this.playTone(150, 'sawtooth', 0.4, 0.25, 45);
+            }
+        };
+
+        /**
+         * ========================================================================
+         * 2. GRADE 3 SOCIAL STUDIES QUESTION BANK (80 COMPLETE QUESTIONS)
+         * ========================================================================
+         */
+        const DEFAULT_QUESTIONS = [
+            // --- สาระที่ 1: ศาสนา ศีลธรรม จริยธรรม (ข้อ 1 - 18) ---
+            { id: 1, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ง่าย", question: "พระพุทธเจ้าทรงประสูติที่สถานที่ใด?", options: ["สวนลุมพินีวัน", "ใต้ต้นพระศรีมหาโพธิ์", "ป่าอิสิปตนมฤคทายวัน", "สาลวโนทยาน"], answer: 0, explanation: "พระพุทธเจ้าทรงประสูติ ณ สวนลุมพินีวัน ซึ่งปัจจุบันอยู่ในประเทศเนปาล" },
+            { id: 2, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ง่าย", question: "หลักธรรม 'โอวาท 3' ข้อใดหมายถึงการไม่ทำความชั่วทั้งปวง?", options: ["การทำจิตใจให้บริสุทธิ์", "การไม่ทำความชั่ว", "การทำความดีให้ถึงพร้อม", "การให้ทาน"], answer: 1, explanation: "โอวาท 3 ประกอบด้วย 1.ไม่ทำความชั่ว 2.ทำความดี 3.ทำจิตใจให้บริสุทธิ์ผ่องใส" },
+            { id: 3, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ง่าย", question: "วันสำคัญทางพระพุทธศาสนาวันใดที่มีพระสงฆ์ 1,250 รูปมาประชุมกันโดยมิได้นัดหมาย?", options: ["วันวิสาขบูชา", "วันมาฆบูชา", "วันอาสาฬหบูชา", "วันเข้าพรรษา"], answer: 1, explanation: "วันมาฆบูชา ตรงกับวันขึ้น 15 ค่ำ เดือน 3 เกิดเหตุการณ์จาตุรงคสันนิบาต" },
+            { id: 4, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ปานกลาง", question: "คัมภีร์สำคัญของศาสนาอิสลามมีชื่อเรียกว่าอะไร?", options: ["พระไตรปิฎก", "คัมภีร์อัลกุรอาน", "คัมภีร์ไบเบิล", "คัมภีร์พระเวท"], answer: 1, explanation: "คัมภีร์อัลกุรอาน เป็นคัมภีร์ศักดิ์สิทธิ์สูงสุดของศาสนาอิสลาม" },
+            { id: 5, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ง่าย", question: "ศาสดาของศาสนาคริสต์คือท่านใด?", options: ["พระเยซู", "นบีมุฮัมมัด", "พระพุทธเจ้า", "พระศิวะ"], answer: 0, explanation: "พระเยซูทรงเป็นศาสดาผู้ประกาศคำสอนแห่งความรักของศาสนาคริสต์" },
+            { id: 6, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ปานกลาง", question: "สังฆคุณ 9 ข้อใดหมายถึง พระสงฆ์เป็นผู้ปฏิบัติดีปฏิบัติชอบ?", options: ["สุปฏิปันโน", "อุชุปฏิปันโน", "ญายปฏิปันโน", "สามีจิปฏิปันโน"], answer: 0, explanation: "สุปฏิปันโน แปลว่า พระสงฆ์เป็นผู้ปฏิบัติดีปฏิบัติชอบตามพระธรรมวินัย" },
+            { id: 7, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ง่าย", question: "การไม่พูดโกหก พูดแต่ความจริง ตรงกับเบญจศีลข้อที่เท่าใด?", options: ["ข้อที่ 1", "ข้อที่ 2", "ข้อที่ 3", "ข้อที่ 4"], answer: 3, explanation: "เบญจศีลข้อที่ 4 คือ มุสาวาทา เวรมณี (งดเว้นจากการพูดเท็จ)" },
+            { id: 8, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ปานกลาง", question: "หลักธรรม 'พรหมวิหาร 4' ข้อใดหมายถึง ความปรารถนาให้ผู้อื่นพ้นทุกข์?", options: ["เมตตา", "กรุณา", "มุทิตา", "อุเบกขา"], answer: 1, explanation: "กรุณา คือ ความสงสารและอยากช่วยเหลือให้ผู้อื่นพ้นจากความทุกข์" },
+            { id: 9, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ปานกลาง", question: "เมื่อเพื่อนสอบได้ที่ 1 เราควรแสดงความยินดีด้วย ตรงกับหลักธรรมข้อใด?", options: ["เมตตา", "กรุณา", "มุทิตา", "อุเบกขา"], answer: 2, explanation: "มุทิตา คือ ความพลอยยินดีเมื่อผู้อื่นได้ดีหรือประสบความสำเร็จ" },
+            { id: 10, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ยาก", question: "วันอาสาฬหบูชา มีเหตุการณ์สำคัญใดเกิดขึ้นเป็นครั้งแรกในโลก?", options: ["พระพุทธเจ้าปรินิพพาน", "มีพระรัตนตรัยครบ 3 ประการ", "พระสงฆ์จำพรรษาครบ 3 เดือน", "พระพุทธเจ้าประสูติ"], answer: 1, explanation: "วันอาสาฬหบูชา พระโกณฑัญญะได้ดวงตาเห็นธรรมและบวชเป็นพระภิกษุรูปแรก ทำให้เกิดพระรัตนตรัยครบ 3 ประการ" },
+            { id: 11, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ง่าย", question: "ศาสนสถานของชาวมุสลิมที่ใช้ประกอบพิธีละหมาดเรียกว่าอะไร?", options: ["โบสถ์", "มัสยิด", "วิหาร", "เทวสถาน"], answer: 1, explanation: "มัสยิด (สุเหร่า) เป็นศาสนสถานสำคัญของผู้นับถือศาสนาอิสลาม" },
+            { id: 12, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ปานกลาง", question: "การนั่งสมาธิอย่างน้อยวันละ 5 นาที ช่วยฝึกฝนเรื่องใดมากที่สุด?", options: ["ความแข็งแรงของกล้ามเนื้อ", "สติและสมาธิในการเรียน", "การวิ่งให้เร็วขึ้น", "การร้องเพลง"], answer: 1, explanation: "การฝึกสมาธิช่วยให้จิตใจสงบ มีสติปัญญาดี และจดจ่อกับการเรียนได้ดีขึ้น" },
+            { id: 13, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ง่าย", question: "ความกตัญญูกตเวที หมายถึงข้อใด?", options: ["การเชื่อฟังคำสั่งสอนของพ่อแม่และตอบแทนบุญคุณ", "การขอเงินพ่อแม่ทุกวัน", "การไม่ช่วยงานบ้าน", "การทะเลาะกับพี่น้อง"], answer: 0, explanation: "กตัญญู คือ รู้คุณท่าน และ กตเวที คือ การตอบแทนพระคุณท่าน" },
+            { id: 14, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ยาก", question: "พุทธสาวกท่านใดที่ได้รับการยกย่องว่าเป็นผู้เลิศทางด้านมีปัญญามาก?", options: ["พระสารีบุตร", "พระโมคคัลลานะ", "พระอานนท์", "พระมหากัสสปะ"], answer: 0, explanation: "พระสารีบุตรเป็นอัครสาวกเบื้องขวา ผู้เป็นเลิศทางด้านปัญญา" },
+            { id: 15, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ปานกลาง", question: "สัญลักษณ์รูปไม้กางเขน เป็นสัญลักษณ์ของศาสนาใด?", options: ["ศาสนาพุทธ", "ศาสนาคริสต์", "ศาสนาอิสลาม", "ศาสนาพราหมณ์-ฮินดู"], answer: 1, explanation: "ไม้กางเขนเป็นสัญลักษณ์สำคัญของศาสนาคริสต์" },
+            { id: 16, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ง่าย", question: "การแสดงความเคารพพระภิกษุสงฆ์ควรทำอย่างไร?", options: ["ไหว้ระดับอก", "เบญจางคประดิษฐ์หรือไหว้ระดับหว่างคิ้ว", "จับมือทักทาย", "โบกมือให้"], answer: 1, explanation: "การไหว้พระสงฆ์ให้นิ้วหัวแม่มือจรดระหว่างคิ้ว ปลายนิ้วชี้แนบหน้าผาก หรือกราบแบบเบญจางคประดิษฐ์" },
+            { id: 17, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ปานกลาง", question: "หลักธรรม 'สังคหวัตถุ 4' ข้อใดหมายถึงการพูดจาไพเราะอ่อนหวาน?", options: ["ทาน", "ปิยวาจา", "อัตถจริยา", "สมานัตตตา"], answer: 1, explanation: "ปิยวาจา คือ การพูดจาด้วยถ้อยคำที่ไพเราะ สุภาพ และมีประโยชน์" },
+            { id: 18, category: "ศาสนา ศีลธรรม จริยธรรม", difficulty: "ยาก", question: "พระปฐมเทศนาที่พระพุทธเจ้าทรงแสดงโปรดปัญจวัคคีย์มีชื่อว่าอะไร?", options: ["ธัมมจักกัปปวัตตนสูตร", "โอวาทปาติโมกข์", "มงคลสูตร", "อนัตตลักขณสูตร"], answer: 0, explanation: "ธัมมจักกัปปวัตตนสูตร เป็นปฐมเทศนาที่แสดง ณ ป่าอิสิปตนมฤคทายวัน" },
+
+            // --- สาระที่ 2: หน้าที่พลเมือง วัฒนธรรม และการดำเนินชีวิตในสังคม (ข้อ 19 - 36) ---
+            { id: 19, category: "หน้าที่พลเมืองฯ", difficulty: "ง่าย", question: "ประเพณีใดของไทยที่จัดขึ้นในวันขึ้น 15 ค่ำ เดือน 12 เพื่อขอขมาพระแม่คงคา?", options: ["ประเพณีสงกรานต์", "ประเพณีลอยกระทง", "ประเพณีแห่เทียนพรรษา", "ประเพณีบุญบั้งไฟ"], answer: 1, explanation: "ประเพณีลอยกระทงจัดขึ้นในวันเพ็ญเดือน 12 เพื่อแสดงความขอบคุณและขอขมาพระแม่คงคา" },
+            { id: 20, category: "หน้าที่พลเมืองฯ", difficulty: "ง่าย", question: "วันขึ้นปีใหม่ไทยตรงกับประเพณีใด?", options: ["ประเพณีลอยกระทง", "ประเพณีสงกรานต์", "ประเพณีสารทเดือนสิบ", "ประเพณีตักบาตรเทโว"], answer: 1, explanation: "วันสงกรานต์ (13-15 เมษายน) เป็นประเพณีวันขึ้นปีใหม่ของไทยมาแต่โบราณ" },
+            { id: 21, category: "หน้าที่พลเมืองฯ", difficulty: "ง่าย", question: "ข้อใดเป็นการปฏิบัติตนเป็นพลเมืองดีในโรงเรียน?", options: ["ทิ้งขยะลงพื้นสนาม", "มาโรงเรียนสายทุกวัน", "ตั้งใจเรียนและเคารพกฎระเบียบของโรงเรียน", "แกล้งเพื่อนในห้องเรียน"], answer: 2, explanation: "การตั้งใจเรียนและปฏิบัติตามกฎระเบียบเป็นหน้าที่สำคัญของนักเรียนที่ดี" },
+            { id: 22, category: "หน้าที่พลเมืองฯ", difficulty: "ปานกลาง", question: "เมื่อเกิดความขัดแย้งในห้องเรียน ควรแก้ปัญหาด้วยวิธีใดจึงจะเหมาะสมที่สุด?", options: ["ใช้กำลังตัดสิน", "พูดคุยเจรจากันด้วยเหตุผลอย่างสันติ", "ไม่พูดคุยกันอีกเลย", "ฟ้องผู้ปกครองให้มาทะเลาะกัน"], answer: 1, explanation: "การพูดคุยด้วยเหตุผลและรับฟังความคิดเห็นซึ่งกันและกันเป็นวิธีแก้ปัญหาอย่างสันติ" },
+            { id: 23, category: "หน้าที่พลเมืองฯ", difficulty: "ปานกลาง", question: "การเลือกหัวหน้าห้องเรียนโดยการยกมือลงคะแนนเสียง แสดงถึงหลักการใด?", options: ["หลักเผด็จการ", "หลักประชาธิปไตย", "หลักความเห็นแก่ตัว", "หลักการบังคับ"], answer: 1, explanation: "การออกเสียงลงคะแนนโดยใช้เสียงข้างมากและเคารพเสียงข้างน้อย เป็นหลักประชาธิปไตย" },
+            { id: 24, category: "หน้าที่พลเมืองฯ", difficulty: "ง่าย", question: "วันจักรี ตรงกับวันที่เท่าใดของทุกปี?", options: ["6 เมษายน", "13 เมษายน", "5 ธันวาคม", "23 ตุลาคม"], answer: 0, explanation: "วันที่ 6 เมษายน เป็นวันจักรี เพื่อรำลึกถึงพระบาทสมเด็จพระพุทธยอดฟ้าจุฬาโลกมหาราช" },
+            { id: 25, category: "หน้าที่พลเมืองฯ", difficulty: "ปานกลาง", question: "ประเพณีบุญบั้งไฟ เป็นประเพณีสำคัญของภาคใดในประเทศไทย?", options: ["ภาคเหนือ", "ภาคตะวันออกเฉียงเหนือ (อีสาน)", "ภาคใต้", "ภาคกลาง"], answer: 1, explanation: "ประเพณีบุญบั้งไฟเป็นประเพณีขอฝนของชาวภาคตะวันออกเฉียงเหนือ" },
+            { id: 26, category: "หน้าที่พลเมืองฯ", difficulty: "ง่าย", question: "เมื่อเดินผ่านผู้ใหญ่ที่กำลังนั่งอยู่ นักเรียนควรปฏิบัติตนอย่างไร?", options: ["วิ่งผ่านไปอย่างรวดเร็ว", "เดินค้อมตัวลงอย่างสุภาพ", "เดินเชิดหน้าผ่านไป", "กระโดดข้ามไป"], answer: 1, explanation: "การเดินค้อมตัวเมื่อผ่านผู้ใหญ่เป็นมารยาทไทยที่แสดงถึงความอ่อนน้อมถ่อมตน" },
+            { id: 27, category: "หน้าที่พลเมืองฯ", difficulty: "ปานกลาง", question: "ใครคือผู้มีบทบาทหน้าที่ดูแลรักษาความสงบเรียบร้อยและปราบปรามโจรผู้ร้ายในชุมชน?", options: ["คุณครู", "ตำรวจ", "บุรุษไปรษณีย์", "พนักงานดับเพลิง"], answer: 1, explanation: "เจ้าหน้าที่ตำรวจมีหน้าที่พิทักษ์สันติราษฎร์และดูแลความปลอดภัยในชีวิตและทรัพย์สิน" },
+            { id: 28, category: "หน้าที่พลเมืองฯ", difficulty: "ยาก", question: "วันปิยมหาราช ตรงกับวันที่ 23 ตุลาคม เป็นวันคล้ายวันสวรรคตของพระมหากษัตริย์พระองค์ใด?", options: ["รัชกาลที่ 4", "รัชกาลที่ 5", "รัชกาลที่ 6", "รัชกาลที่ 9"], answer: 1, explanation: "วันที่ 23 ตุลาคม เป็นวันปิยมหาราช รำลึกถึงพระบาทสมเด็จพระจุลจอมเกล้าเจ้าอยู่หัว (รัชกาลที่ 5)" },
+            { id: 29, category: "หน้าที่พลเมืองฯ", difficulty: "ง่าย", question: "ข้อใดคืออาหารประจำภาคเหนือของไทย?", options: ["แกงไตปลา", "น้ำพริกอ่องและไส้อั่ว", "ส้มตำปลาร้า", "ต้มยำกุ้ง"], answer: 1, explanation: "น้ำพริกอ่อง ไส้อั่ว และข้าวซอย เป็นอาหารพื้นเมืองขึ้นชื่อของภาคเหนือ" },
+            { id: 30, category: "หน้าที่พลเมืองฯ", difficulty: "ปานกลาง", question: "การอนุรักษ์วัฒนธรรมไทยข้อใดทำได้เหมาะสมกับวัยนักเรียน ป.3?", options: ["พูดภาษาไทยให้ถูกต้องและแต่งกายชุดไทยในวันสำคัญ", "ล้อเลียนภาษาถิ่นของเพื่อน", "ทำลายโบราณสถาน", "ไม่สนใจประเพณีท้องถิ่น"], answer: 0, explanation: "การใช้ภาษาไทยอย่างถูกต้องและการร่วมกิจกรรมประเพณีเป็นการอนุรักษ์วัฒนธรรมที่ดี" },
+            { id: 31, category: "หน้าที่พลเมืองฯ", difficulty: "ปานกลาง", question: "ผู้ใหญ่บ้านและกำนัน มีบทบาทสำคัญในระดับใด?", options: ["ระดับประเทศ", "ระดับหมู่บ้านและตำบล", "ระดับโรงเรียน", "ระดับครอบครัว"], answer: 1, explanation: "ผู้ใหญ่บ้านดูแลหมู่บ้าน และกำนันดูแลตำบล เพื่อช่วยพัฒนาท้องถิ่น" },
+            { id: 32, category: "หน้าที่พลเมืองฯ", difficulty: "ยาก", question: "ประเพณี 'ชักพระ' หรือ 'ลากพระ' เป็นประเพณีสำคัญหลังวันออกพรรษาของภาคใด?", options: ["ภาคเหนือ", "ภาคกลาง", "ภาคใต้", "ภาคตะวันออก"], answer: 2, explanation: "ประเพณีชักพระเป็นประเพณีสำคัญทางพระพุทธศาสนาของชาวภาคใต้" },
+            { id: 33, category: "หน้าที่พลเมืองฯ", difficulty: "ง่าย", question: "เมื่อข้ามถนนในชุมชน ควรปฏิบัติตามกฎจราจรอย่างไร?", options: ["วิ่งข้ามตรงไหนก็ได้", "ข้ามทางม้าลายหรือสะพานลอยเมื่อสัญญาณไฟอนุญาต", "ก้มหน้าเล่นโทรศัพท์ขณะข้ามถนน", "เดินตัดหน้ารถยนต์"], answer: 1, explanation: "การข้ามทางม้าลายหรือสะพานลอยช่วยลดอุบัติเหตุและปลอดภัยต่อชีวิต" },
+            { id: 34, category: "หน้าที่พลเมืองฯ", difficulty: "ปานกลาง", question: "สิทธิขั้นพื้นฐานของเด็กตามกฎหมายข้อใดถูกต้อง?", options: ["สิทธิที่จะได้รับการศึกษาและการคุ้มครองดูแล", "สิทธิที่จะไม่ต้องไปโรงเรียน", "สิทธิที่จะทำลายของสาธารณะ", "สิทธิที่จะไม่เคารพกฎหมาย"], answer: 0, explanation: "เด็กทุกคนมีสิทธิที่จะมีชีวิตรอด ได้รับการพัฒนา ได้รับการปกป้องคุ้มครอง และมีส่วนร่วม" },
+            { id: 35, category: "หน้าที่พลเมืองฯ", difficulty: "ง่าย", question: "สีแดง บนธงไตรรงค์ของประเทศไทย หมายถึงสิ่งใด?", options: ["ศาสนา", "ชาติ", "พระมหากษัตริย์", "ความสงบสุข"], answer: 1, explanation: "สีแดง หมายถึง ชาติ, สีขาว หมายถึง ศาสนา, สีน้ำเงิน หมายถึง พระมหากษัตริย์" },
+            { id: 36, category: "หน้าที่พลเมืองฯ", difficulty: "ปานกลาง", question: "การเคารพในสิทธิและเสรีภาพของผู้อื่น แสดงออกได้อย่างไร?", options: ["ไม่หยิบของเพื่อนไปใช้โดยไม่ได้รับอนุญาต", "เปิดเพลงเสียงดังรบกวนเพื่อนบ้าน", "แย่งของเล่นน้อง", "เขียนโต๊ะเรียนเล่น"], answer: 0, explanation: "การขออนุญาตก่อนใช้สิ่งของของผู้อื่นเป็นการเคารพสิทธิส่วนบุคคล" },
+
+            // --- สาระที่ 3: เศรษฐศาสตร์ (ข้อ 37 - 52) ---
+            { id: 37, category: "เศรษฐศาสตร์", difficulty: "ง่าย", question: "ข้อใดจัดเป็น 'ปัจจัย 4' ที่จำเป็นต่อการดำรงชีวิตของมนุษย์?", options: ["โทรศัพท์มือถือ", "อาหาร เครื่องนุ่งห่ม ที่อยู่อาศัย ยารักษาโรค", "รถยนต์หรู", "วิดีโอเกม"], answer: 1, explanation: "ปัจจัย 4 คือ สิ่งจำเป็นพื้นฐานที่มนุษย์ขาดไม่ได้ ได้แก่ อาหาร เครื่องนุ่งห่ม ที่อยู่อาศัย และยารักษาโรค" },
+            { id: 38, category: "เศรษฐศาสตร์", difficulty: "ง่าย", question: "ข้อใดจัดเป็น 'สินค้า' ที่จับต้องได้?", options: ["การตัดผม", "ดินสอและสมุด", "การตรวจรักษาโรค", "การโดยสารรถประจำทาง"], answer: 1, explanation: "ดินสอและสมุดเป็นสิ่งของที่จับต้องได้ จึงเป็นสินค้า ส่วนการตัดผมและการโดยสารรถเป็นบริการ" },
+            { id: 39, category: "เศรษฐศาสตร์", difficulty: "ปานกลาง", question: "การกระทำในข้อใดจัดเป็น 'บริการ'?", options: ["ซื้อขนมปัง", "ซื้อรองเท้านักเรียน", "คุณหมอตรวจรักษาคนไข้", "ซื้อกระเป๋านักเรียน"], answer: 2, explanation: "บริการ คือ การอำนวยความสะดวกหรือให้ความพึงพอใจที่ไม่เป็นสิ่งของ เช่น การรักษาพยาบาล การสอนหนังสือ" },
+            { id: 40, category: "เศรษฐศาสตร์", difficulty: "ง่าย", question: "หากนักเรียนได้รับเงินค่าขนมวันละ 40 บาท ควรปฏิบัติอย่างไรจึงจะเหมาะสม?", options: ["ใช้ซื้อขนมจนหมดทุกวัน", "แบ่งเงินส่วนหนึ่งเก็บออมใส่กระปุกออมสิน", "นำไปซื้อของเล่นราคาแพงทั้งหมด", "ทำเงินหล่นหายบ่อยๆ"], answer: 1, explanation: "การแบ่งเงินออมก่อนใช้จ่ายจะช่วยให้มีเงินเก็บไว้ใช้ยามจำเป็นในอนาคต" },
+            { id: 41, category: "เศรษฐศาสตร์", difficulty: "ปานกลาง", question: "การทำ 'บัญชีรายรับ-รายจ่าย' มีประโยชน์อย่างไร?", options: ["ทำให้รู้ว่าเราใช้จ่ายเงินไปกับอะไรบ้างและช่วยวางแผนการออม", "ทำให้มีเงินเพิ่มขึ้นทันทีโดยไม่ต้องทำงาน", "ทำให้ซื้อของได้ไม่จำกัด", "ไม่ต้องเรียนหนังสือ"], answer: 0, explanation: "บัญชีรายรับ-รายจ่ายช่วยให้ตรวจสอบการใช้เงิน ลดรายจ่ายที่ไม่จำเป็น และมีเงินออมมากขึ้น" },
+            { id: 42, category: "เศรษฐศาสตร์", difficulty: "ปานกลาง", question: "ข้อใดเป็นการใช้ทรัพยากรอย่างประหยัดและคุ้มค่า?", options: ["เปิดน้ำทิ้งไว้ขณะแปรงฟัน", "ปิดไฟและพัดลมทุกครั้งเมื่อออกจากห้องเรียน", "ฉีกกระดาษสมุดเล่น", "เปิดตู้เย็นทิ้งไว้นานๆ"], answer: 1, explanation: "การปิดไฟและเครื่องใช้ไฟฟ้าเมื่อไม่ใช้งานช่วยประหยัดพลังงานและลดค่าใช้จ่าย" },
+            { id: 43, category: "เศรษฐศาสตร์", difficulty: "ยาก", question: "เหตุใดมนุษย์จึงต้องรู้จักเลือกใช้ทรัพยากรอย่างคุ้มค่า?", options: ["เพราะทรัพยากรมีอยู่อย่างจำกัด แต่ความต้องการของมนุษย์มีไม่จำกัด", "เพราะทรัพยากรมีมากเกินความจำเป็น", "เพราะเงินมีค่าลดลง", "เพราะไม่มีใครผลิตสินค้า"], answer: 0, explanation: "ปัญหาพื้นฐานทางเศรษฐศาสตร์คือ ทรัพยากรมีจำกัดแต่ความต้องการมีไม่จำกัด จึงต้องใช้อย่างคุ้มค่า" },
+            { id: 44, category: "เศรษฐศาสตร์", difficulty: "ง่าย", question: "หน่วยงานใดทำหน้าที่รับฝากเงินและให้กู้ยืมเงินแก่ประชาชน?", options: ["สถานีตำรวจ", "ธนาคาร", "โรงพยาบาล", "สถานีดับเพลิง"], answer: 1, explanation: "ธนาคารเป็นสถาบันการเงินที่ทำหน้าที่รับฝากเงิน ให้กู้ยืม และให้บริการทางการเงิน" },
+            { id: 45, category: "เศรษฐศาสตร์", difficulty: "ปานกลาง", question: "การเลือกซื้อสินค้าในข้อใดฉลาดและคุ้มค่าที่สุด?", options: ["ซื้อตามโฆษณาโดยไม่ดูราคา", "เปรียบเทียบคุณภาพและราคาก่อนตัดสินใจซื้อ", "ซื้อของที่แพงที่สุดเสมอ", "ซื้อของที่หมดอายุแล้ว"], answer: 1, explanation: "ผู้บริโภคที่ดีควรพิจารณาความจำเป็น คุณภาพ ราคา และวันหมดอายุก่อนซื้อ" },
+            { id: 46, category: "เศรษฐศาสตร์", difficulty: "ง่าย", question: "ภาษีที่รัฐบาลจัดเก็บจากประชาชน นำไปใช้ประโยชน์ในด้านใด?", options: ["สร้างถนน โรงเรียน และโรงพยาบาล", "แจกให้คนรวย", "นำไปทิ้งทะเล", "ใช้ส่วนตัวของข้าราชการ"], answer: 0, explanation: "เงินภาษีนำมาพัฒนาประเทศ สร้างสาธารณูปโภค เช่น ถนน โรงเรียน โรงพยาบาล สวนสาธารณะ" },
+            { id: 47, category: "เศรษฐศาสตร์", difficulty: "ปานกลาง", question: "ถ้าสินค้าชนิดหนึ่งมีคนต้องการซื้อจำนวนมาก แต่สินค้ามีน้อย ราคาสินค้าจะเป็นอย่างไร?", options: ["ราคาถูกลง", "ราคาแพงขึ้น", "แจกฟรี", "ราคาไม่เปลี่ยนแปลง"], answer: 1, explanation: "ตามกฎอุปสงค์-อุปทาน เมื่อสินค้าขาดตลาดแต่ความต้องการสูง ราคาจะปรับตัวสูงขึ้น" },
+            { id: 48, category: "เศรษฐศาสตร์", difficulty: "ยาก", question: "หลักปรัชญาของเศรษฐกิจพอเพียง มี 3 ห่วง 2 เงื่อนไข ข้อใดคือ 3 ห่วง?", options: ["พอประมาณ มีเหตุผล มีภูมิคุ้มกัน", "ขยัน ประหยัด อดทน", "ความรู้ คู่คุณธรรม", "ซื่อสัตย์ เสียสละ กตัญญู"], answer: 0, explanation: "3 ห่วง ได้แก่ ความพอประมาณ ความมีเหตุผล และการมีภูมิคุ้มกันที่ดีในตัว ส่วน 2 เงื่อนไข คือ ความรู้และคุณธรรม" },
+            { id: 49, category: "เศรษฐศาสตร์", difficulty: "ง่าย", question: "สกุลเงินที่ใช้ในประเทศไทยเรียกว่าอะไร?", options: ["ดอลลาร์", "บาท", "เยน", "หยวน"], answer: 1, explanation: "สกุลเงินประจำชาติของประเทศไทยคือ 'บาท' (THB)" },
+            { id: 50, category: "เศรษฐศาสตร์", difficulty: "ปานกลาง", question: "ข้อใดคือ 'ผู้ผลิต' ในทางเศรษฐศาสตร์?", options: ["ชาวนาปลูกข้าว", "นักเรียนซื้อดินสอ", "คุณแม่ซื้อผักที่ตลาด", "เด็กกินไอศกรีม"], answer: 0, explanation: "ผู้ผลิต คือ ผู้ที่นำทรัพยากรมาแปรรูปเป็นสินค้าและบริการ เช่น ชาวนาปลูกข้าว" },
+            { id: 51, category: "เศรษฐศาสตร์", difficulty: "ปานกลาง", question: "การนำกระดาษที่ใช้แล้ว 1 หน้า กลับมาใช้อีกหน้าหนึ่ง เรียกว่าหลักการใด?", options: ["Reduce (ลดการใช้)", "Reuse (ใช้ซ้ำ)", "Repair (ซ่อมแซม)", "Reject (ปฏิเสธ)"], answer: 1, explanation: "Reuse คือ การนำสิ่งของที่ใช้แล้วกลับมาใช้ซ้ำให้เกิดประโยชน์สูงสุด" },
+            { id: 52, category: "เศรษฐศาสตร์", difficulty: "ยาก", question: "ข้อใดคือประโยชน์ของการซื้อสินค้าที่ผลิตในชุมชนของตนเอง?", options: ["ช่วยให้คนในชุมชนมีงานทำและมีรายได้หมุนเวียน", "ทำให้สินค้าในชุมชนขายไม่ออก", "ทำให้ต้องเสียค่าขนส่งแพงขึ้น", "ไม่มีประโยชน์ใดๆ"], answer: 0, explanation: "การสนับสนุนสินค้าท้องถิ่นช่วยกระจายรายได้และสร้างความเข้มแข็งให้เศรษฐกิจชุมชน" },
+
+            // --- สาระที่ 4: ประวัติศาสตร์ (ข้อ 53 - 66) ---
+            { id: 53, category: "ประวัติศาสตร์", difficulty: "ง่าย", question: "ศักราชใดที่เริ่มต้นนับตั้งแต่ปีที่พระพุทธเจ้าเสด็จดับขันธปรินิพพานไปแล้ว 1 ปี?", options: ["คริสต์ศักราช (ค.ศ.)", "พุทธศักราช (พ.ศ.)", "ฮิจเราะห์ศักราช (ฮ.ศ.)", "มหาศักราช (ม.ศ.)"], answer: 1, explanation: "พุทธศักราช (พ.ศ.) เป็นศักราชที่ใช้กันอย่างแพร่หลายในประเทศไทย" },
+            { id: 54, category: "ประวัติศาสตร์", difficulty: "ปานกลาง", question: "ถ้าปีนี้เป็น พ.ศ. 2569 จะตรงกับคริสต์ศักราช (ค.ศ.) ใด? (พ.ศ. ลบ 543)", options: ["ค.ศ. 2025", "ค.ศ. 2026", "ค.ศ. 2024", "ค.ศ. 2030"], answer: 1, explanation: "การเทียบ พ.ศ. เป็น ค.ศ. ให้นำ พ.ศ. ลบด้วย 543 (2569 - 543 = 2026)" },
+            { id: 55, category: "ประวัติศาสตร์", difficulty: "ง่าย", question: "ราชธานีแห่งแรกของชาติไทยคืออาณาจักรใด?", options: ["อาณาจักรอยุธยา", "อาณาจักรสุโขทัย", "อาณาจักรธนบุรี", "อาณาจักรรัตนโกสินทร์"], answer: 1, explanation: "อาณาจักรสุโขทัยเป็นราชธานีแห่งแรกของไทย ก่อตั้งขึ้นเมื่อ พ.ศ. 1792" },
+            { id: 56, category: "ประวัติศาสตร์", difficulty: "ง่าย", question: "พระมหากษัตริย์ไทยพระองค์ใดที่ทรงประดิษฐ์ 'ลายสือไทย' (อักษรไทย)?", options: ["พ่อขุนศรีอินทราทิตย์", "พ่อขุนรามคำแหงมหาราช", "สมเด็จพระนเรศวรมหาราช", "สมเด็จพระเจ้าตากสินมหาราช"], answer: 1, explanation: "พ่อขุนรามคำแหงมหาราชทรงประดิษฐ์อักษรไทยขึ้นเมื่อ พ.ศ. 1826" },
+            { id: 57, category: "ประวัติศาสตร์", difficulty: "ปานกลาง", question: "สมเด็จพระเจ้าตากสินมหาราช ทรงสถาปนาเมืองใดเป็นราชธานีแห่งใหม่ต่อจากกรุงศรีอยุธยา?", options: ["กรุงสุโขทัย", "กรุงธนบุรี", "กรุงเทพมหานคร", "เมืองเชียงใหม่"], answer: 1, explanation: "สมเด็จพระเจ้าตากสินมหาราชทรงกอบกู้เอกราชและสถาปนากรุงธนบุรีเป็นราชธานี" },
+            { id: 58, category: "ประวัติศาสตร์", difficulty: "ปานกลาง", question: "พระมหากษัตริย์พระองค์ใดทรงประกาศเลิกทาสในประเทศไทยอย่างสันติวิธี?", options: ["รัชกาลที่ 1", "รัชกาลที่ 3", "รัชกาลที่ 5", "รัชกาลที่ 7"], answer: 2, explanation: "พระบาทสมเด็จพระจุลจอมเกล้าเจ้าอยู่หัว (รัชกาลที่ 5) ทรงประกาศเลิกทาสโดยไม่เสียเลือดเนื้อ" },
+            { id: 59, category: "ประวัติศาสตร์", difficulty: "ง่าย", question: "ถ้าต้องการทราบประวัติความเป็นมาของชุมชนตนเอง ควรสืบค้นจากแหล่งข้อมูลใด?", options: ["ผู้สูงอายุ ปราชญ์ชาวบ้าน และพิพิธภัณฑ์ชุมชน", "นิทานการ์ตูน", "หนังสือพยากรณ์อากาศ", "สมุดโทรศัพท์"], answer: 0, explanation: "คำบอกเล่าของผู้สูงอายุในท้องถิ่นและเอกสารโบราณในชุมชนเป็นหลักฐานทางประวัติศาสตร์ที่ดี" },
+            { id: 60, category: "ประวัติศาสตร์", difficulty: "ปานกลาง", question: "วีรสตรีไทยที่ร่วมกันปกป้องเมืองถลาง (จังหวัดภูเก็ต) จากข้าศึกคือท่านใด?", options: ["ท้าวสุรนารี (ย่าโม)", "ท้าวเทพกระษัตรี และ ท้าวศรีสุนทร", "พระสุริโยทัย", "สมเด็จย่า"], answer: 1, explanation: "ท้าวเทพกระษัตรี (คุณหญิงจัน) และท้าวศรีสุนทร (คุณมุก) เป็นวีรสตรีผู้กล้าหาญแห่งเมืองถลาง" },
+            { id: 61, category: "ประวัติศาสตร์", difficulty: "ปานกลาง", question: "ท้าวสุรนารี (ย่าโม) เป็นวีรสตรีของจังหวัดใด?", options: ["จังหวัดพระนครศรีอยุธยา", "จังหวัดนครราชสีมา", "จังหวัดสุโขทัย", "จังหวัดเชียงใหม่"], answer: 1, explanation: "ท้าวสุรนารีเป็นวีรสตรีผู้ปกป้องเมืองนครราชสีมา (โคราช)" },
+            { id: 62, category: "ประวัติศาสตร์", difficulty: "ยาก", question: "ผู้สถาปนากรุงรัตนโกสินทร์ (กรุงเทพมหานคร) เป็นราชธานีเมื่อ พ.ศ. 2325 คือพระองค์ใด?", options: ["พระบาทสมเด็จพระพุทธยอดฟ้าจุฬาโลกมหาราช", "สมเด็จพระนารายณ์มหาราช", "พระบาทสมเด็จพระจอมเกล้าเจ้าอยู่หัว", "พ่อขุนบานเมือง"], answer: 0, explanation: "รัชกาลที่ 1 ทรงสถาปนากรุงรัตนโกสินทร์และทรงเป็นปฐมกษัตริย์แห่งราชวงศ์จักรี" },
+            { id: 63, category: "ประวัติศาสตร์", difficulty: "ง่าย", question: "คำว่า 'ทศวรรษ' หมายถึงช่วงเวลาในรอบกี่ปี?", options: ["10 ปี", "100 ปี", "1,000 ปี", "5 ปี"], answer: 0, explanation: "ทศวรรษ = 10 ปี, ศตวรรษ = 100 ปี, สหัสวรรษ = 1,000 ปี" },
+            { id: 64, category: "ประวัติศาสตร์", difficulty: "ปานกลาง", question: "หลักฐานทางประวัติศาสตร์ข้อใดจัดเป็น 'หลักฐานที่ไม่เป็นลายลักษณ์อักษร'?", options: ["ศิลาจารึก", "พงศาวดาร", "เครื่องปั้นดินเผาและโบราณสถาน", "จดหมายเหตุ"], answer: 2, explanation: "เครื่องปั้นดินเผา โครงกระดูก และโบราณสถาน ไม่มีตัวอักษรบันทึก จึงเป็นหลักฐานที่ไม่เป็นลายลักษณ์อักษร" },
+            { id: 65, category: "ประวัติศาสตร์", difficulty: "ยาก", question: "พระมหากษัตริย์พระองค์ใดทรงทำสงครามยุทธหัตถีได้รับชัยชนะอย่างยิ่งใหญ่ในสมัยอยุธยา?", options: ["สมเด็จพระนเรศวรมหาราช", "สมเด็จพระบรมไตรโลกนาถ", "สมเด็จพระรามาธิบดีที่ 1", "สมเด็จพระเจ้าทรงธรรม"], answer: 0, explanation: "สมเด็จพระนเรศวรมหาราชทรงกระทำยุทธหัตถีมีชัยชนะเหนือพระมหาอุปราชา" },
+            { id: 66, category: "ประวัติศาสตร์", difficulty: "ง่าย", question: "เดือนใดในปฏิทินสุริยคติที่มีจำนวนวัน 28 หรือ 29 วัน?", options: ["มกราคม", "กุมภาพันธ์", "เมษายน", "ธันวาคม"], answer: 1, explanation: "เดือนกุมภาพันธ์มี 28 วัน และจะมี 29 วันในทุกๆ 4 ปี (ปีอธิกสุรทิน)" },
+
+            // --- สาระที่ 5: ภูมิศาสตร์ (ข้อ 67 - 80) ---
+            { id: 67, category: "ภูมิศาสตร์", difficulty: "ง่าย", question: "ในแผนที่หรือเข็มทิศ สัญลักษณ์ตัวอักษร 'N' หมายถึงทิศใด?", options: ["ทิศเหนือ", "ทิศใต้", "ทิศตะวันออก", "ทิศตะวันตก"], answer: 0, explanation: "N ย่อมาจาก North หมายถึง ทิศเหนือ" },
+            { id: 68, category: "ภูมิศาสตร์", difficulty: "ง่าย", question: "ดวงอาทิตย์ขึ้นทางทิศใดในตอนเช้า?", options: ["ทิศเหนือ", "ทิศใต้", "ทิศตะวันออก", "ทิศตะวันตก"], answer: 2, explanation: "ดวงอาทิตย์ขึ้นทางทิศตะวันออก (East) และตกทางทิศตะวันตก (West)" },
+            { id: 69, category: "ภูมิศาสตร์", difficulty: "ปานกลาง", question: "ในแผนที่ภูมิประเทศ สีฟ้าหรือสีน้ำเงิน มักใช้แทนสัญลักษณ์ของสิ่งใด?", options: ["ภูเขาสูง", "ป่าไม้", "แม่น้ำ ทะเล และแหล่งน้ำ", "ทะเลทราย"], answer: 2, explanation: "สีฟ้า/น้ำเงิน ใช้แทนแหล่งน้ำ เช่น แม่น้ำ ลำคลอง ทะเลสาบ และมหาสมุทร" },
+            { id: 70, category: "ภูมิศาสตร์", difficulty: "ปานกลาง", question: "การเกิด 'กลางวันและกลางคืน' เกิดจากสาเหตุใด?", options: ["ดวงจันทร์โคจรรอบโลก", "โลกหมุนรอบตัวเอง", "ดวงอาทิตย์โคจรรอบโลก", "เมฆบังดวงอาทิตย์"], answer: 1, explanation: "โลกหมุนรอบตัวเองใช้เวลา 24 ชั่วโมง ด้านที่หันเข้าหาดวงอาทิตย์จะเป็นกลางวัน อีกด้านจะเป็นกลางคืน" },
+            { id: 71, category: "ภูมิศาสตร์", difficulty: "ง่าย", question: "ข้อใดเป็น 'สิ่งแวดล้อมที่เกิดขึ้นเองตามธรรมชาติ'?", options: ["สะพานลอย", "ภูเขาและแม่น้ำ", "โรงเรียน", "ถนนคอนกรีต"], answer: 1, explanation: "ภูเขา แม่น้ำ ป่าไม้ และสัตว์ป่า เกิดขึ้นเองตามธรรมชาติโดยมนุษย์ไม่ได้สร้างขึ้น" },
+            { id: 72, category: "ภูมิศาสตร์", difficulty: "ง่าย", question: "ข้อใดเป็น 'สิ่งแวดล้อมที่มนุษย์สร้างขึ้น'?", options: ["น้ำตก", "ทะเล", "เขื่อนและอ่างเก็บน้ำ", "ก้อนหิน"], answer: 2, explanation: "เขื่อน อาคาร บ้านเรือน และถนน เป็นสิ่งที่มนุษย์สร้างขึ้นเพื่ออำนวยความสะดวก" },
+            { id: 73, category: "ภูมิศาสตร์", difficulty: "ปานกลาง", question: "บริเวณที่ราบลุ่มแม่น้ำเหมาะแก่การประกอบอาชีพใดมากที่สุด?", options: ["การทำเหมืองแร่", "การทำนาปลูกข้าวและเกษตรกรรม", "การทำป่าไม้", "การเลี้ยงอูฐ"], answer: 1, explanation: "ที่ราบลุ่มแม่น้ำมีดินตะกอนอุดมสมบูรณ์และมีน้ำเพียงพอ เหมาะแก่การเพาะปลูก" },
+            { id: 74, category: "ภูมิศาสตร์", difficulty: "ปานกลาง", question: "กิจกรรมใดของมนุษย์ที่ส่งผลให้เกิดปัญหาภาวะโลกร้อนและมลพิษทางอากาศ?", options: ["การปลูกต้นไม้เพิ่ม", "การเผาขยะและการตัดไม้ทำลายป่า", "การปั่นจักรยานไปโรงเรียน", "การคัดแยกขยะ"], answer: 1, explanation: "การเผาขยะ ควันพิษจากโรงงาน และการตัดไม้ทำลายป่า ทำให้ก๊าซเรือนกระจกเพิ่มขึ้น" },
+            { id: 75, category: "ภูมิศาสตร์", difficulty: "ยาก", question: "ประเทศไทยตั้งอยู่ในภูมิภาคใดของทวีปเอเชีย?", options: ["เอเชียตะวันออก", "เอเชียตะวันออกเฉียงใต้", "เอเชียใต้", "เอเชียกลาง"], answer: 1, explanation: "ประเทศไทยตั้งอยู่ในภูมิภาคเอเชียตะวันออกเฉียงใต้ (อาเซียน)" },
+            { id: 76, category: "ภูมิศาสตร์", difficulty: "ปานกลาง", question: "เครื่องมือทางภูมิศาสตร์ชนิดใดที่ใช้บอกตำแหน่งและทิศทางได้แม่นยำในยุคปัจจุบัน?", options: ["เทอร์โมมิเตอร์", "ระบบกำหนดตำแหน่งบนโลก (GPS)", "เครื่องชั่งน้ำหนัก", "แว่นขยาย"], answer: 1, explanation: "GPS (Global Positioning System) ใช้สัญญาณดาวเทียมระบุพิกัดและนำทางได้อย่างแม่นยำ" },
+            { id: 77, category: "ภูมิศาสตร์", difficulty: "ง่าย", question: "เมื่อเข้าสู่ฤดูหนาว ประชาชนในภาคเหนือควรดูแลตนเองอย่างไร?", options: ["สวมเสื้อกันหนาวและห่มผ้าหนาๆ", "เปิดแอร์เย็นจัด", "ใส่เสื้อแขนกุด", "ลงเล่นน้ำในแม่น้ำตอนกลางคืน"], answer: 0, explanation: "ภาคเหนือมีภูมิประเทศเป็นภูเขาสูง ทำให้มีอากาศหนาวเย็นมากในฤดูหนาว" },
+            { id: 78, category: "ภูมิศาสตร์", difficulty: "ปานกลาง", question: "การปลูก 'หญ้าแฝก' ตามไหล่เขาหรือริมตลิ่งมีประโยชน์ทางภูมิศาสตร์อย่างไร?", options: ["ช่วยยึดหน้าดินและป้องกันการพังทลายของดิน", "ใช้ทำหลังคาบ้าน", "ใช้เป็นอาหารสัตว์น้ำ", "ทำให้เกิดน้ำท่วม"], answer: 0, explanation: "รากของหญ้าแฝกหยั่งลึกและสานกันแน่น ช่วยป้องกันการชะล้างพังทลายของหน้าดินได้ดีเยี่ยม" },
+            { id: 79, category: "ภูมิศาสตร์", difficulty: "ยาก", question: "แม่น้ำสายสำคัญที่ไหลผ่านภาคกลางของประเทศไทยและหล่อเลี้ยงชาวกรุงเทพฯ คือแม่น้ำใด?", options: ["แม่น้ำโขง", "แม่น้ำเจ้าพระยา", "แม่น้ำปิง", "แม่น้ำตาปี"], answer: 1, explanation: "แม่น้ำเจ้าพระยาเกิดจากแม่น้ำปิง วัง ยม น่าน ไหลรวมกันที่ปากน้ำโพ จ.นครสวรรค์" },
+            { id: 80, category: "ภูมิศาสตร์", difficulty: "ง่าย", question: "การทิ้งขยะพลาสติกลงในแม่น้ำลำคลองส่งผลเสียอย่างไร?", options: ["ทำให้น้ำเน่าเสีย อุดตันท่อระบายน้ำ และเกิดน้ำท่วม", "ทำให้น้ำใสสะอาดขึ้น", "ทำให้ปลาขยายพันธุ์เร็วขึ้น", "ช่วยให้เรือแล่นสะดวก"], answer: 0, explanation: "ขยะพลาสติกย่อยสลายยาก ทำให้น้ำเน่าเสีย และอุดตันทางระบายน้ำจนเกิดน้ำท่วมขัง" }
+        ];
+
+        /**
+         * ========================================================================
+         * 3. STORAGE & ACHIEVEMENTS MANAGER (LOCALSTORAGE)
+         * ========================================================================
+         */
+        const STORAGE_KEYS = {
+            QUESTIONS: 'ss3_questions_v1',
+            HIGHSCORE: 'ss3_highscore_v1',
+            LEADERBOARD: 'ss3_leaderboard_v1',
+            ACHIEVEMENTS: 'ss3_achievements_v1',
+            STATS: 'ss3_stats_v1'
+        };
+
+        const ACHIEVEMENTS_LIST = [
+            { id: 'first_run', title: 'ก้าวแรกสู่นักผจญภัย', desc: 'เล่นเกมจบครบ 1 รอบ', icon: '🏃', check: (s) => s.gamesPlayed >= 1 },
+            { id: 'dist_500', title: 'นักวิ่งมาราธอนชุมชน', desc: 'วิ่งสะสมระยะทางครบ 500 เมตร', icon: '🏅', check: (s) => s.totalDistance >= 500 },
+            { id: 'dist_2000', title: 'ยอดนักสำรวจ 3D', desc: 'วิ่งสะสมระยะทางครบ 2,000 เมตร', icon: '🚀', check: (s) => s.totalDistance >= 2000 },
+            { id: 'coins_50', title: 'นักออมตัวน้อย', desc: 'เก็บเหรียญทองสะสมครบ 50 เหรียญ', icon: '🪙', check: (s) => s.totalCoins >= 50 },
+            { id: 'coins_200', title: 'เศรษฐีน้อยสังคมศึกษา', desc: 'เก็บเหรียญทองสะสมครบ 200 เหรียญ', icon: '💰', check: (s) => s.totalCoins >= 200 },
+            { id: 'quiz_5', title: 'หนูน้อยนักคิด', desc: 'ตอบคำถามสังคมศึกษาถูกต้อง 5 ข้อ', icon: '💡', check: (s) => s.totalCorrect >= 5 },
+            { id: 'quiz_20', title: 'ปราชญ์น้อย ป.3', desc: 'ตอบคำถามสังคมศึกษาถูกต้อง 20 ข้อ', icon: '🎓', check: (s) => s.totalCorrect >= 20 },
+            { id: 'score_3000', title: 'แชมป์เปี้ยนชุมชนอนาคต', desc: 'ทำคะแนนได้เกิน 3,000 คะแนนในรอบเดียว', icon: '👑', check: (s) => s.highScore >= 3000 }
+        ];
+
+        const DataStore = {
+            questions: [],
+            highScore: 0,
+            leaderboard: [],
+            unlockedAchievements: [],
+            stats: { gamesPlayed: 0, totalDistance: 0, totalCoins: 0, totalCorrect: 0, highScore: 0 },
+
+            init() {
+                // Load Questions
+                const savedQ = localStorage.getItem(STORAGE_KEYS.QUESTIONS);
+                if (savedQ) {
+                    try {
+                        this.questions = JSON.parse(savedQ);
+                    } catch (e) {
+                        this.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+                    }
+                } else {
+                    this.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+                    this.saveQuestions();
+                }
+
+                // Load High Score
+                this.highScore = parseInt(localStorage.getItem(STORAGE_KEYS.HIGHSCORE) || '0', 10);
+
+                // Load Leaderboard
+                const savedLB = localStorage.getItem(STORAGE_KEYS.LEADERBOARD);
+                if (savedLB) {
+                    this.leaderboard = JSON.parse(savedLB);
+                } else {
+                    this.leaderboard = [
+                        { name: "น้องต้นกล้า (แชมป์)", score: 2500, knowledge: 600, date: "ค่าเริ่มต้น" },
+                        { name: "น้องมะลิ", score: 1850, knowledge: 450, date: "ค่าเริ่มต้น" },
+                        { name: "พี่รู้รอบ AI", score: 1200, knowledge: 300, date: "ค่าเริ่มต้น" }
+                    ];
+                    this.saveLeaderboard();
+                }
+
+                // Load Stats & Achievements
+                const savedStats = localStorage.getItem(STORAGE_KEYS.STATS);
+                if (savedStats) this.stats = JSON.parse(savedStats);
+                this.stats.highScore = Math.max(this.stats.highScore || 0, this.highScore);
+
+                const savedAch = localStorage.getItem(STORAGE_KEYS.ACHIEVEMENTS);
+                if (savedAch) this.unlockedAchievements = JSON.parse(savedAch);
+            },
+
+            saveQuestions() {
+                localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(this.questions));
+                document.getElementById('menu-q-count').textContent = this.questions.length;
+            },
+
+            resetQuestions() {
+                this.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+                this.saveQuestions();
+            },
+
+            saveLeaderboard() {
+                this.leaderboard.sort((a, b) => b.score - a.score);
+                this.leaderboard = this.leaderboard.slice(0, 15);
+                localStorage.setItem(STORAGE_KEYS.LEADERBOARD, JSON.stringify(this.leaderboard));
+            },
+
+            recordRunStats(runScore, runDist, runCoins, runCorrect) {
+                this.stats.gamesPlayed += 1;
+                this.stats.totalDistance += Math.floor(runDist);
+                this.stats.totalCoins += runCoins;
+                this.stats.totalCorrect += runCorrect;
+                if (runScore > this.highScore) {
+                    this.highScore = runScore;
+                    localStorage.setItem(STORAGE_KEYS.HIGHSCORE, String(this.highScore));
+                }
+                this.stats.highScore = this.highScore;
+                localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(this.stats));
+                this.checkAchievements();
+            },
+
+            checkAchievements() {
+                let newlyUnlocked = false;
+                ACHIEVEMENTS_LIST.forEach(ach => {
+                    if (!this.unlockedAchievements.includes(ach.id) && ach.check(this.stats)) {
+                        this.unlockedAchievements.push(ach.id);
+                        newlyUnlocked = true;
+                        UI.showToast(`🏆 ปลดล็อกรางวัล: ${ach.title}!`, 'achievement');
+                        AudioEngine.playPowerup();
+                    }
+                });
+                if (newlyUnlocked) {
+                    localStorage.setItem(STORAGE_KEYS.ACHIEVEMENTS, JSON.stringify(this.unlockedAchievements));
+                }
+            }
+        };
+
+        /**
+         * ========================================================================
+         * 4. THREE.JS 3D SCENE, CHARACTERS, ENVIRONMENT & PARTICLES
+         * ========================================================================
+         */
+        const World3D = {
+            scene: null,
+            camera: null,
+            renderer: null,
+            playerGroup: null,
+            playerParts: {},
+            shieldMesh: null,
+            roadSegments: [],
+            sceneryObjects: [],
+            obstacles: [],
+            collectibles: [],
+            particles: [],
+            clock: new THREE.Clock(),
+            lanePositions: [-2.6, 0, 2.6],
+            currentCharacterIdx: 0,
+
+            init() {
+                const canvas = document.getElementById('game-canvas');
+                this.scene = new THREE.Scene();
+                // Bright Futuristic Thai Sky & Fog
+                this.scene.background = new THREE.Color(0x38bdf8);
+                this.scene.fog = new THREE.FogExp2(0x7dd3fc, 0.014);
+
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 150);
+                this.camera.position.set(0, 5.2, 8.8);
+                this.camera.lookAt(0, 1.5, -8);
+
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+                // Lights
+                const hemiLight = new THREE.HemisphereLight(0xffffff, 0x10b981, 0.85);
+                hemiLight.position.set(0, 30, 0);
+                this.scene.add(hemiLight);
+
+                const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.1);
+                dirLight.position.set(12, 24, 14);
+                dirLight.castShadow = true;
+                dirLight.shadow.mapSize.width = 1024;
+                dirLight.shadow.mapSize.height = 1024;
+                dirLight.shadow.camera.near = 1;
+                dirLight.shadow.camera.far = 70;
+                const d = 18;
+                dirLight.shadow.camera.left = -d;
+                dirLight.shadow.camera.right = d;
+                dirLight.shadow.camera.top = d;
+                dirLight.shadow.camera.bottom = -d;
+                this.scene.add(dirLight);
+
+                // Build Initial Environment
+                this.buildRoad();
+                this.buildScenery();
+                this.buildCharacter(0);
+
+                // Resize Listener
+                window.addEventListener('resize', () => this.onResize());
+            },
+
+            onResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            },
+
+            buildRoad() {
+                // Grass Ground Plane
+                const groundGeo = new THREE.PlaneGeometry(160, 220);
+                const groundMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.8 });
+                const ground = new THREE.Mesh(groundGeo, groundMat);
+                ground.rotation.x = -Math.PI / 2;
+                ground.position.set(0, -0.05, -60);
+                ground.receiveShadow = true;
+                this.scene.add(ground);
+
+                // 3-Lane Futuristic Community Road
+                const roadWidth = 8.4;
+                const roadGeo = new THREE.PlaneGeometry(roadWidth, 220);
+                const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+                const road = new THREE.Mesh(roadGeo, roadMat);
+                road.rotation.x = -Math.PI / 2;
+                road.position.set(0, 0, -60);
+                road.receiveShadow = true;
+                this.scene.add(road);
+
+                // Glowing Side Curbs (Gold & Cyan Thai Modern Trim)
+                const curbGeo = new THREE.BoxGeometry(0.35, 0.25, 220);
+                const curbMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.3 });
+                const leftCurb = new THREE.Mesh(curbGeo, curbMat);
+                leftCurb.position.set(-roadWidth / 2 - 0.15, 0.1, -60);
+                this.scene.add(leftCurb);
+
+                const rightCurb = new THREE.Mesh(curbGeo, curbMat);
+                rightCurb.position.set(roadWidth / 2 + 0.15, 0.1, -60);
+                this.scene.add(rightCurb);
+
+                // Moving Dashed Lane Dividers
+                const dashGeo = new THREE.BoxGeometry(0.16, 0.04, 2.2);
+                const dashMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+                for (let z = 10; z > -140; z -= 6) {
+                    [-1.3, 1.3].forEach(x => {
+                        const dash = new THREE.Mesh(dashGeo, dashMat);
+                        dash.position.set(x, 0.02, z);
+                        this.scene.add(dash);
+                        this.roadSegments.push(dash);
+                    });
+                }
+            },
+
+            createThaiCulturalProp(type) {
+                const group = new THREE.Group();
+                if (type === 'temple') {
+                    // Golden Chedi / Thai Pagoda
+                    const base = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.2, 3.2), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
+                    base.position.y = 0.6;
+                    base.castShadow = true;
+                    group.add(base);
+
+                    const bell = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.5, 16), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.5, roughness: 0.3 }));
+                    bell.position.y = 2.4;
+                    bell.castShadow = true;
+                    group.add(bell);
+
+                    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.4, 2.2, 12), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.25 }));
+                    spire.position.y = 4.4;
+                    group.add(spire);
+                } else if (type === 'thaihouse') {
+                    // Modern Thai Gable House (เรือนไทยประยุกต์)
+                    const walls = new THREE.Mesh(new THREE.BoxGeometry(3, 2.2, 2.6), new THREE.MeshStandardMaterial({ color: 0xfffbeb }));
+                    walls.position.y = 1.1;
+                    walls.castShadow = true;
+                    group.add(walls);
+
+                    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.4, 1.8, 4), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+                    roof.position.y = 3.0;
+                    roof.rotation.y = Math.PI / 4;
+                    roof.castShadow = true;
+                    group.add(roof);
+                } else if (type === 'windmill') {
+                    // Clean Energy Wind Turbine
+                    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.25, 6), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+                    pole.position.y = 3;
+                    pole.castShadow = true;
+                    group.add(pole);
+
+                    const blades = new THREE.Group();
+                    blades.position.set(0, 5.8, 0.25);
+                    for (let i = 0; i < 3; i++) {
+                        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.2, 0.06), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+                        blade.position.y = 1.0;
+                        const pivot = new THREE.Group();
+                        pivot.rotation.z = (i * Math.PI * 2) / 3;
+                        pivot.add(blade);
+                        blades.add(pivot);
+                    }
+                    group.add(blades);
+                    group.userData.blades = blades;
+                } else {
+                    // Lush Tropical Tree
+                    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 1.8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+                    trunk.position.y = 0.9;
+                    trunk.castShadow = true;
+                    group.add(trunk);
+
+                    const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35), new THREE.MeshStandardMaterial({ color: 0x059669 }));
+                    leaves.position.y = 2.5;
+                    leaves.castShadow = true;
+                    group.add(leaves);
+                }
+                return group;
+            },
+
+            buildScenery() {
+                const types = ['tree', 'thaihouse', 'temple', 'windmill', 'tree'];
+                for (let z = 5; z > -140; z -= 14) {
+                    [-1, 1].forEach((side, idx) => {
+                        const type = types[Math.abs(Math.floor(z + idx * 3)) % types.length];
+                        const prop = this.createThaiCulturalProp(type);
+                        const xOffset = side * (7.2 + Math.random() * 4.5);
+                        prop.position.set(xOffset, 0, z);
+                        this.scene.add(prop);
+                        this.sceneryObjects.push(prop);
+                    });
+                }
+            },
+
+            buildCharacter(charIdx) {
+                this.currentCharacterIdx = charIdx;
+                if (this.playerGroup) {
+                    this.scene.remove(this.playerGroup);
+                }
+
+                const group = new THREE.Group();
+                this.playerParts = {};
+
+                // Color Palettes for the 3 Characters
+                const configs = [
+                    // 0: น้องต้นกล้า (Thai Student: White Shirt, Blue Shorts)
+                    { skin: 0xfcd34d, torso: 0xffffff, pants: 0x1d4ed8, hair: 0x1e293b, accent: 0xef4444, isRobot: false },
+                    // 1: น้องมะลิ (Modern Thai Outfit: Pink Sabai, Purple Chong Kraben)
+                    { skin: 0xfde68a, torso: 0xf472b6, pants: 0x7e22ce, hair: 0x1e293b, accent: 0xfbbf24, isRobot: false },
+                    // 2: หุ่นยนต์พี่รู้รอบ (Futuristic Cyan/White AI Robot)
+                    { skin: 0xe2e8f0, torso: 0x0284c7, pants: 0x334155, hair: 0x38bdf8, accent: 0x22d3ee, isRobot: true }
+                ];
+                const cfg = configs[charIdx] || configs[0];
+
+                // Torso
+                const torsoGeo = cfg.isRobot ? new THREE.BoxGeometry(0.85, 1.0, 0.55) : new THREE.CylinderGeometry(0.36, 0.42, 0.95, 12);
+                const torsoMat = new THREE.MeshStandardMaterial({ color: cfg.torso, roughness: 0.4 });
+                const torso = new THREE.Mesh(torsoGeo, torsoMat);
+                torso.position.y = 1.25;
+                torso.castShadow = true;
+                group.add(torso);
+                this.playerParts.torso = torso;
+
+                // Backpack / Thai Sash Detail
+                const pack = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.65, 0.25), new THREE.MeshStandardMaterial({ color: cfg.accent }));
+                pack.position.set(0, 1.3, 0.32);
+                group.add(pack);
+
+                // Head
+                const headGeo = cfg.isRobot ? new THREE.BoxGeometry(0.72, 0.65, 0.68) : new THREE.SphereGeometry(0.42, 16, 16);
+                const headMat = new THREE.MeshStandardMaterial({ color: cfg.skin, roughness: 0.4 });
+                const head = new THREE.Mesh(headGeo, headMat);
+                head.position.y = 2.15;
+                head.castShadow = true;
+                group.add(head);
+                this.playerParts.head = head;
+
+                // Eyes / Visor
+                if (cfg.isRobot) {
+                    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.22, 0.1), new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x38bdf8, emissiveIntensity: 0.8 }));
+                    visor.position.set(0, 2.18, -0.32);
+                    group.add(visor);
+                    // Antenna
+                    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+                    ant.position.set(0, 2.6, 0);
+                    group.add(ant);
+                    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.09), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+                    orb.position.set(0, 2.8, 0);
+                    group.add(orb);
+                } else {
+                    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: cfg.hair }));
+                    hair.position.set(0, 2.2, 0.04);
+                    group.add(hair);
+
+                    const eyeGeo = new THREE.SphereGeometry(0.055, 8, 8);
+                    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+                    const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+                    eyeL.position.set(-0.15, 2.16, -0.38);
+                    const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
+                    eyeR.position.set(0.15, 2.16, -0.38);
+                    group.add(eyeL, eyeR);
+                }
+
+                // Arms
+                const armGeo = new THREE.CylinderGeometry(0.11, 0.1, 0.72, 8);
+                const armMat = new THREE.MeshStandardMaterial({ color: cfg.skin });
+                const leftArm = new THREE.Mesh(armGeo, armMat);
+                leftArm.position.set(-0.52, 1.32, 0);
+                leftArm.castShadow = true;
+                const rightArm = new THREE.Mesh(armGeo, armMat);
+                rightArm.position.set(0.52, 1.32, 0);
+                rightArm.castShadow = true;
+                group.add(leftArm, rightArm);
+                this.playerParts.leftArm = leftArm;
+                this.playerParts.rightArm = rightArm;
+
+                // Legs
+                const legGeo = new THREE.CylinderGeometry(0.13, 0.12, 0.78, 8);
+                const legMat = new THREE.MeshStandardMaterial({ color: cfg.pants });
+                const leftLeg = new THREE.Mesh(legGeo, legMat);
+                leftLeg.position.set(-0.2, 0.42, 0);
+                leftLeg.castShadow = true;
+                const rightLeg = new THREE.Mesh(legGeo, legMat);
+                rightLeg.position.set(0.2, 0.42, 0);
+                rightLeg.castShadow = true;
+                group.add(leftLeg, rightLeg);
+                this.playerParts.leftLeg = leftLeg;
+                this.playerParts.rightLeg = rightLeg;
+
+                // Energy Shield Bubble (Visible when Shield Powerup is Active)
+                const shieldGeo = new THREE.SphereGeometry(1.55, 20, 20);
+                const shieldMat = new THREE.MeshStandardMaterial({
+                    color: 0x38bdf8,
+                    transparent: true,
+                    opacity: 0.32,
+                    emissive: 0x0284c7,
+                    emissiveIntensity: 0.5
+                });
+                this.shieldMesh = new THREE.Mesh(shieldGeo, shieldMat);
+                this.shieldMesh.position.y = 1.35;
+                this.shieldMesh.visible = false;
+                group.add(this.shieldMesh);
+
+                this.playerGroup = group;
+                this.scene.add(this.playerGroup);
+            },
+
+            spawnParticleBurst(pos, colorHex, count = 14) {
+                const geo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+                const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+                for (let i = 0; i < count; i++) {
+                    const p = new THREE.Mesh(geo, mat);
+                    p.position.copy(pos);
+                    p.userData.vel = new THREE.Vector3(
+                        (Math.random() - 0.5) * 8,
+                        Math.random() * 7 + 2,
+                        (Math.random() - 0.5) * 8
+                    );
+                    p.userData.life = 0.65;
+                    this.scene.add(p);
+                    this.particles.push(p);
+                }
+            },
+
+            clearDynamicObjects() {
+                this.obstacles.forEach(o => this.scene.remove(o));
+                this.collectibles.forEach(c => this.scene.remove(c));
+                this.particles.forEach(p => this.scene.remove(p));
+                this.obstacles = [];
+                this.collectibles = [];
+                this.particles = [];
+            },
+
+            spawnObstacle(laneIdx, zPos) {
+                const types = ['cone', 'barrier', 'rock'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                const group = new THREE.Group();
+
+                if (type === 'cone') {
+                    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.25, 12), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+                    cone.position.y = 0.625;
+                    cone.castShadow = true;
+                    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 0.3, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+                    stripe.position.y = 0.65;
+                    group.add(cone, stripe);
+                    group.userData.height = 1.2;
+                } else if (type === 'barrier') {
+                    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.05, 0.45), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+                    bar.position.y = 0.65;
+                    bar.castShadow = true;
+                    const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.25, 0.48), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+                    stripe.position.y = 0.75;
+                    group.add(bar, stripe);
+                    group.userData.height = 1.1;
+                } else {
+                    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 0), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 }));
+                    rock.position.y = 0.65;
+                    rock.castShadow = true;
+                    group.add(rock);
+                    group.userData.height = 1.2;
+                }
+
+                group.position.set(this.lanePositions[laneIdx], 0, zPos);
+                group.userData.lane = laneIdx;
+                this.scene.add(group);
+                this.obstacles.push(group);
+            },
+
+            spawnCollectible(laneIdx, zPos, type) {
+                // type: 'coin' | 'quiz' | 'shield' | 'magnet' | 'double'
+                let mesh;
+                if (type === 'coin') {
+                    mesh = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.45, 0.45, 0.14, 16),
+                        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.35, metalness: 0.7, roughness: 0.2 })
+                    );
+                    mesh.rotation.z = Math.PI / 2;
+                    mesh.position.y = 1.0;
+                } else if (type === 'quiz') {
+                    // Glowing Knowledge Orb
+                    mesh = new THREE.Mesh(
+                        new THREE.OctahedronGeometry(0.62, 0),
+                        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.8 })
+                    );
+                    mesh.position.y = 1.25;
+                } else if (type === 'shield') {
+                    mesh = new THREE.Mesh(
+                        new THREE.IcosahedronGeometry(0.55, 0),
+                        new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.7 })
+                    );
+                    mesh.position.y = 1.2;
+                } else if (type === 'magnet') {
+                    mesh = new THREE.Mesh(
+                        new THREE.TorusGeometry(0.42, 0.14, 10, 20, Math.PI),
+                        new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.6 })
+                    );
+                    mesh.position.y = 1.2;
+                } else {
+                    // double score
+                    mesh = new THREE.Mesh(
+                        new THREE.DodecahedronGeometry(0.55, 0),
+                        new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7e22ce, emissiveIntensity: 0.7 })
+                    );
+                    mesh.position.y = 1.2;
+                }
+
+                mesh.castShadow = true;
+                mesh.position.x = this.lanePositions[laneIdx];
+                mesh.position.z = zPos;
+                mesh.userData = { type: type, lane: laneIdx };
+                this.scene.add(mesh);
+                this.collectibles.push(mesh);
+            }
+        };
+
+        /**
+         * ========================================================================
+         * 5. QUIZ & LEARNING ENGINE
+         * ========================================================================
+         */
+        const QuizSystem = {
+            timerInterval: null,
+            timeLeft: 15,
+            currentQuestion: null,
+            answered: false,
+            usedQuestionIds: [],
+
+            triggerQuestion() {
+                if (Game.state !== 'PLAYING') return;
+                Game.state = 'QUIZ';
+                this.answered = false;
+
+                // Pick random question not recently used
+                const pool = DataStore.questions.length > 0 ? DataStore.questions : DEFAULT_QUESTIONS;
+                let available = pool.filter(q => !this.usedQuestionIds.includes(q.id));
+                if (available.length === 0) {
+                    this.usedQuestionIds = [];
+                    available = pool;
+                }
+                const q = available[Math.floor(Math.random() * available.length)];
+                this.usedQuestionIds.push(q.id);
+                this.currentQuestion = q;
+
+                // Robot character gets +3 seconds bonus
+                this.timeLeft = World3D.currentCharacterIdx === 2 ? 18 : 15;
+
+                // Populate UI
+                document.getElementById('q-category').textContent = q.category;
+                const diffEl = document.getElementById('q-difficulty');
+                diffEl.textContent = `ระดับ: ${q.difficulty}`;
+                diffEl.className = q.difficulty === 'ยาก'
+                    ? 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/30 text-rose-200 border border-rose-400/40'
+                    : q.difficulty === 'ปานกลาง'
+                        ? 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/30 text-amber-200 border border-amber-400/40'
+                        : 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/30 text-emerald-200 border border-emerald-400/40';
+
+                document.getElementById('q-text').textContent = q.question;
+                document.getElementById('q-timer').textContent = this.timeLeft;
+                document.getElementById('q-feedback').classList.add('hidden');
+                document.getElementById('q-continue-wrap').classList.add('hidden');
+
+                const choicesContainer = document.getElementById('q-choices');
+                choicesContainer.innerHTML = '';
+                const thaiLabels = ['ก', 'ข', 'ค', 'ง'];
+
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'glass-card rounded-2xl p-3.5 text-left flex items-center gap-3 hover:border-sky-400 transition cursor-pointer';
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 rounded-xl bg-sky-500/30 text-sky-300 font-bold flex items-center justify-center shrink-0">${thaiLabels[idx]}</span>
+                        <span class="text-sm sm:text-base font-medium text-white">${opt}</span>
+                    `;
+                    btn.onclick = () => this.submitAnswer(idx);
+                    choicesContainer.appendChild(btn);
+                });
+
+                UI.showScreen('screen-question');
+
+                // Start Countdown
+                clearInterval(this.timerInterval);
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft -= 1;
+                    document.getElementById('q-timer').textContent = Math.max(0, this.timeLeft);
+                    if (this.timeLeft <= 0) {
+                        clearInterval(this.timerInterval);
+                        this.submitAnswer(-1); // Timeout
+                    }
+                }, 1000);
+            },
+
+            submitAnswer(selectedIdx) {
+                if (this.answered) return;
+                this.answered = true;
+                clearInterval(this.timerInterval);
+
+                const q = this.currentQuestion;
+                const isCorrect = selectedIdx === q.answer;
+                const buttons = document.getElementById('q-choices').children;
+
+                // Highlight Buttons
+                for (let i = 0; i < buttons.length; i++) {
+                    buttons[i].style.pointerEvents = 'none';
+                    if (i === q.answer) {
+                        buttons[i].classList.add('bg-emerald-500/30', 'border-emerald-400');
+                    } else if (i === selectedIdx && !isCorrect) {
+                        buttons[i].classList.add('bg-rose-500/30', 'border-rose-400');
+                    }
+                }
+
+                const fbBox = document.getElementById('q-feedback');
+                const fbTitle = document.getElementById('q-feedback-title');
+                const fbExp = document.getElementById('q-feedback-exp');
+                fbBox.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-400', 'bg-rose-950/80', 'border-rose-400');
+
+                if (isCorrect) {
+                    AudioEngine.playCorrect();
+                    const bonusXP = q.difficulty === 'ยาก' ? 200 : q.difficulty === 'ปานกลาง' ? 150 : 100;
+                    const bonusScore = bonusXP * (Game.powerups.double > 0 ? 2 : 1);
+                    Game.knowledgeScore += bonusXP;
+                    Game.score += bonusScore;
+                    Game.coins += 5;
+                    Game.correctCount += 1;
+                    // Grant temporary shield as reward!
+                    Game.activatePowerup('shield', 8);
+
+                    fbBox.classList.add('bg-emerald-950/80', 'border-emerald-400');
+                    fbTitle.innerHTML = `<i class="fas fa-check-circle text-emerald-400 mr-2"></i>เก่งมาก! ตอบถูกต้อง (+${bonusXP} ความรู้ & โล่ป้องกัน!)`;
+                    fbTitle.className = 'font-bold text-base sm:text-lg mb-1 text-emerald-300';
+                } else {
+                    AudioEngine.playWrong();
+                    fbBox.classList.add('bg-rose-950/80', 'border-rose-400');
+                    const reason = selectedIdx === -1 ? 'หมดเวลาตอบคำถาม!' : 'ยังไม่ถูกต้องนะ ลองดูเฉลยกัน!';
+                    fbTitle.innerHTML = `<i class="fas fa-times-circle text-rose-400 mr-2"></i>${reason}`;
+                    fbTitle.className = 'font-bold text-base sm:text-lg mb-1 text-rose-300';
+                }
+
+                fbExp.innerHTML = `<b>เฉลยที่ถูกต้อง:</b> ${q.options[q.answer]}<br><span class="text-slate-300 text-xs sm:text-sm">${q.explanation}</span>`;
+                document.getElementById('q-continue-wrap').classList.remove('hidden');
+                Game.updateHUD();
+            },
+
+            resumeGame() {
+                UI.showScreen('screen-hud');
+                Game.state = 'PLAYING';
+                World3D.clock.getDelta(); // Reset delta spike
+            }
+        };
+
+        /**
+         * ========================================================================
+         * 6. MAIN GAME LOOP, PHYSICS, COLLISIONS & CONTROLS
+         * ========================================================================
+         */
+        const Game = {
+            state: 'MENU', // MENU | PLAYING | PAUSED | QUIZ | GAMEOVER
+            lane: 1, // 0: Left, 1: Center, 2: Right
+            playerY: 0,
+            velocityY: 0,
+            isJumping: false,
+            crashAnimTimer: 0,
+
+            speed: 18,
+            baseSpeed: 18,
+            distance: 0,
+            score: 0,
+            coins: 0,
+            knowledgeScore: 0,
+            correctCount: 0,
+            level: 1,
+            nextQuizDistance: 120,
+            spawnTimer: 0,
+
+            powerups: {
+                shield: 0,
+                magnet: 0,
+                double: 0
+            },
+
+            selectCharacter(idx) {
+                World3D.buildCharacter(idx);
+                AudioEngine.playLane();
+                const names = ['น้องต้นกล้า', 'น้องมะลิ', 'หุ่นยนต์พี่รู้รอบ'];
+                const icons = ['👦', '👧', '🤖'];
+                document.getElementById('menu-char-name').textContent = names[idx];
+                document.getElementById('menu-char-icon').textContent = icons[idx];
+
+                [0, 1, 2].forEach(i => {
+                    const card = document.getElementById(`char-card-${i}`);
+                    if (i === idx) {
+                        card.classList.add('border-sky-400', 'bg-sky-500/15');
+                        card.classList.remove('border-transparent');
+                    } else {
+                        card.classList.remove('border-sky-400', 'bg-sky-500/15');
+                        card.classList.add('border-transparent');
+                    }
+                });
+            },
+
+            start() {
+                AudioEngine.init();
+                AudioEngine.playPowerup();
+
+                World3D.clearDynamicObjects();
+                this.lane = 1;
+                this.playerY = 0;
+                this.velocityY = 0;
+                this.isJumping = false;
+                this.crashAnimTimer = 0;
+
+                this.speed = 18;
+                this.distance = 0;
+                this.score = 0;
+                this.coins = 0;
+                this.knowledgeScore = 0;
+                this.correctCount = 0;
+                this.level = 1;
+                this.nextQuizDistance = 120;
+                this.spawnTimer = 0;
+                this.powerups = { shield: 0, magnet: 0, double: 0 };
+
+                if (World3D.playerGroup) {
+                    World3D.playerGroup.position.set(0, 0, 0);
+                    World3D.playerGroup.rotation.set(0, 0, 0);
+                    World3D.shieldMesh.visible = false;
+                }
+
+                this.updateHUD();
+                UI.showScreen('screen-hud');
+                this.state = 'PLAYING';
+                World3D.clock.getDelta();
+            },
+
+            pause() {
+                if (this.state !== 'PLAYING') return;
+                this.state = 'PAUSED';
+                UI.showScreen('screen-pause');
+            },
+
+            resume() {
+                if (this.state !== 'PAUSED') return;
+                this.state = 'PLAYING';
+                UI.showScreen('screen-hud');
+                World3D.clock.getDelta();
+            },
+
+            quitToMenu() {
+                clearInterval(QuizSystem.timerInterval);
+                this.state = 'MENU';
+                World3D.clearDynamicObjects();
+                if (World3D.playerGroup) {
+                    World3D.playerGroup.position.set(0, 0, 0);
+                    World3D.playerGroup.rotation.set(0, 0, 0);
+                }
+                UI.refreshMenuStats();
+                UI.showScreen('screen-menu');
+            },
+
+            moveLeft() {
+                if (this.state !== 'PLAYING') return;
+                if (this.lane > 0) {
+                    this.lane -= 1;
+                    AudioEngine.playLane();
+                }
+            },
+
+            moveRight() {
+                if (this.state !== 'PLAYING') return;
+                if (this.lane < 2) {
+                    this.lane += 1;
+                    AudioEngine.playLane();
+                }
+            },
+
+            jump() {
+                if (this.state !== 'PLAYING') return;
+                if (!this.isJumping) {
+                    this.isJumping = true;
+                    this.velocityY = 13.8;
+                    AudioEngine.playJump();
+                }
+            },
+
+            activatePowerup(type, duration = 10) {
+                this.powerups[type] = duration;
+                AudioEngine.playPowerup();
+                const labels = {
+                    shield: '🛡️ เปิดใช้งานโล่ป้องกัน!',
+                    magnet: '🧲 เปิดใช้งานแม่เหล็กดูดเหรียญ!',
+                    double: '⚡ คะแนนคูณ 2 (2X)!'
+                };
+                UI.showToast(labels[type], 'powerup');
+            },
+
+            handleCrash() {
+                if (this.powerups.shield > 0) {
+                    // Shield absorbs hit!
+                    this.powerups.shield = 0;
+                    World3D.shieldMesh.visible = false;
+                    AudioEngine.playCrash();
+                    World3D.spawnParticleBurst(World3D.playerGroup.position, 0x38bdf8, 22);
+                    UI.showToast('🛡️ โล่ป้องกันการชนไว้ได้!', 'info');
+                    return;
+                }
+
+                // Trigger Game Over
+                AudioEngine.playCrash();
+                World3D.spawnParticleBurst(World3D.playerGroup.position, 0xef4444, 25);
+                this.state = 'GAMEOVER';
+                this.crashAnimTimer = 0.6;
+
+                const finalScore = Math.floor(this.score);
+                const isNewRecord = finalScore > DataStore.highScore && finalScore > 0;
+                DataStore.recordRunStats(finalScore, this.distance, this.coins, this.correctCount);
+
+                setTimeout(() => {
+                    document.getElementById('go-score').textContent = finalScore.toLocaleString();
+                    document.getElementById('go-knowledge').textContent = this.knowledgeScore.toLocaleString();
+                    document.getElementById('go-distance').textContent = Math.floor(this.distance).toLocaleString();
+                    document.getElementById('go-coins').textContent = this.coins.toLocaleString();
+                    document.getElementById('go-correct').textContent = this.correctCount;
+                    document.getElementById('go-new-record').classList.toggle('hidden', !isNewRecord);
+                    document.getElementById('btn-save-score').disabled = false;
+                    document.getElementById('btn-save-score').textContent = 'บันทึก';
+                    UI.showScreen('screen-gameover');
+                }, 550);
+            },
+
+            spawnWave() {
+                // Choose 1 or 2 lanes for obstacles, leaving at least 1 lane clear!
+                const lanes = [0, 1, 2];
+                const obsCount = (this.level >= 2 && Math.random() > 0.45) ? 2 : 1;
+                const shuffled = lanes.sort(() => Math.random() - 0.5);
+                const obsLanes = shuffled.slice(0, obsCount);
+                const safeLane = shuffled[obsCount];
+
+                obsLanes.forEach(l => World3D.spawnObstacle(l, -95));
+
+                // Spawn Collectibles in Safe Lane
+                const roll = Math.random();
+                if (roll < 0.22) {
+                    // Knowledge Quiz Orb!
+                    World3D.spawnCollectible(safeLane, -95, 'quiz');
+                } else if (roll < 0.34) {
+                    // Power-Up
+                    const pTypes = ['shield', 'magnet', 'double'];
+                    World3D.spawnCollectible(safeLane, -95, pTypes[Math.floor(Math.random() * pTypes.length)]);
+                } else {
+                    // Line of 3 Coins
+                    for (let i = 0; i < 3; i++) {
+                        World3D.spawnCollectible(safeLane, -93 - i * 2.4, 'coin');
+                    }
+                }
+            },
+
+            updateHUD() {
+                document.getElementById('hud-score').textContent = Math.floor(this.score).toLocaleString();
+                document.getElementById('hud-coins').textContent = this.coins.toLocaleString();
+                document.getElementById('hud-knowledge').textContent = this.knowledgeScore.toLocaleString();
+                const distStr = Math.floor(this.distance).toLocaleString();
+                document.getElementById('hud-distance').textContent = distStr;
+                document.getElementById('hud-level').textContent = this.level;
+                document.getElementById('hud-distance-mobile').textContent = distStr;
+                document.getElementById('hud-level-mobile').textContent = this.level;
+
+                // Powerup Badges
+                const puBox = document.getElementById('hud-powerups');
+                let badges = '';
+                if (this.powerups.shield > 0) badges += `<span class="px-3 py-1 rounded-full bg-cyan-500/30 border border-cyan-400 text-cyan-200 text-xs font-bold">🛡️ โล่ ${Math.ceil(this.powerups.shield)}s</span>`;
+                if (this.powerups.magnet > 0) badges += `<span class="px-3 py-1 rounded-full bg-rose-500/30 border border-rose-400 text-rose-200 text-xs font-bold">🧲 แม่เหล็ก ${Math.ceil(this.powerups.magnet)}s</span>`;
+                if (this.powerups.double > 0) badges += `<span class="px-3 py-1 rounded-full bg-purple-500/30 border border-purple-400 text-purple-200 text-xs font-bold">⚡ คะแนน 2X ${Math.ceil(this.powerups.double)}s</span>`;
+                puBox.innerHTML = badges;
+            },
+
+            update(dt) {
+                // Idle / Menu Showcase Animation
+                if (this.state === 'MENU') {
+                    const t = performance.now() * 0.002;
+                    if (World3D.playerGroup) {
+                        World3D.playerGroup.rotation.y = Math.sin(t * 0.7) * 0.4;
+                        World3D.playerGroup.position.y = Math.abs(Math.sin(t * 2)) * 0.15;
+                    }
+                    World3D.sceneryObjects.forEach(obj => {
+                        if (obj.userData.blades) obj.userData.blades.rotation.z += dt * 1.5;
+                    });
+                    return;
+                }
+
+                // Crash Fall Animation during GAMEOVER
+                if (this.state === 'GAMEOVER') {
+                    if (this.crashAnimTimer > 0 && World3D.playerGroup) {
+                        this.crashAnimTimer -= dt;
+                        World3D.playerGroup.rotation.x += dt * 5;
+                        World3D.playerGroup.position.y = Math.max(0.2, World3D.playerGroup.position.y - dt * 2);
+                    }
+                    this.updateParticles(dt);
+                    return;
+                }
+
+                if (this.state !== 'PLAYING') return;
+
+                // 1. Speed & Level Progression
+                this.level = 1 + Math.floor(this.distance / 250);
+                this.speed = Math.min(38, this.baseSpeed + (this.level - 1) * 2.2);
+
+                const moveStep = this.speed * dt;
+                this.distance += moveStep * 0.5;
+
+                // Character 0 (น้องต้นกล้า) gets +10% distance score bonus
+                const charScoreMult = World3D.currentCharacterIdx === 0 ? 1.1 : 1.0;
+                const puMult = this.powerups.double > 0 ? 2 : 1;
+                this.score += moveStep * 0.8 * charScoreMult * puMult;
+
+                // Periodic Auto-Quiz Trigger if player hasn't hit a Quiz Orb in a while
+                if (this.distance >= this.nextQuizDistance) {
+                    this.nextQuizDistance = this.distance + 160;
+                    QuizSystem.triggerQuestion();
+                    return;
+                }
+
+                // 2. Power-up Timers
+                ['shield', 'magnet', 'double'].forEach(k => {
+                    if (this.powerups[k] > 0) {
+                        this.powerups[k] = Math.max(0, this.powerups[k] - dt);
+                    }
+                });
+                World3D.shieldMesh.visible = this.powerups.shield > 0;
+                if (World3D.shieldMesh.visible) {
+                    World3D.shieldMesh.rotation.y += dt * 2;
+                }
+
+                // 3. Player Horizontal & Vertical Physics
+                const targetX = World3D.lanePositions[this.lane];
+                World3D.playerGroup.position.x += (targetX - World3D.playerGroup.position.x) * Math.min(1, dt * 14);
+                World3D.playerGroup.rotation.y = 0;
+
+                if (this.isJumping) {
+                    this.playerY += this.velocityY * dt;
+                    this.velocityY -= 36 * dt; // Gravity
+                    if (this.playerY <= 0) {
+                        this.playerY = 0;
+                        this.velocityY = 0;
+                        this.isJumping = false;
+                    }
+                }
+                World3D.playerGroup.position.y = this.playerY;
+
+                // 4. Character Running / Jumping Limb Animations
+                const runCycle = performance.now() * 0.016;
+                const p = World3D.playerParts;
+                if (this.isJumping) {
+                    p.leftArm.rotation.x = -2.4;
+                    p.rightArm.rotation.x = -2.4;
+                    p.leftLeg.rotation.x = 0.5;
+                    p.rightLeg.rotation.x = -0.4;
+                    World3D.playerGroup.rotation.x = -0.15;
+                } else {
+                    World3D.playerGroup.rotation.x = 0.08;
+                    p.leftArm.rotation.x = Math.sin(runCycle) * 0.85;
+                    p.rightArm.rotation.x = -Math.sin(runCycle) * 0.85;
+                    p.leftLeg.rotation.x = -Math.sin(runCycle) * 0.95;
+                    p.rightLeg.rotation.x = Math.sin(runCycle) * 0.95;
+                    p.torso.position.y = 1.25 + Math.abs(Math.cos(runCycle)) * 0.08;
+                    p.head.position.y = 2.15 + Math.abs(Math.cos(runCycle)) * 0.08;
+                }
+
+                // 5. Scroll Road Dashes & Cultural Scenery
+                World3D.roadSegments.forEach(dash => {
+                    dash.position.z += moveStep;
+                    if (dash.position.z > 14) dash.position.z -= 150;
+                });
+
+                World3D.sceneryObjects.forEach(obj => {
+                    obj.position.z += moveStep;
+                    if (obj.userData.blades) obj.userData.blades.rotation.z += dt * 2.2;
+                    if (obj.position.z > 18) obj.position.z -= 154;
+                });
+
+                // 6. Spawn Waves
+                this.spawnTimer -= dt;
+                if (this.spawnTimer <= 0) {
+                    this.spawnWave();
+                    this.spawnTimer = Math.max(0.75, 1.55 - (this.level * 0.08));
+                }
+
+                // 7. Update Obstacles & Collision Check
+                const px = World3D.playerGroup.position.x;
+                for (let i = World3D.obstacles.length - 1; i >= 0; i--) {
+                    const obs = World3D.obstacles[i];
+                    obs.position.z += moveStep;
+
+                    // Collision Box Check
+                    if (Math.abs(obs.position.z) < 0.75 && Math.abs(obs.position.x - px) < 0.85) {
+                        if (this.playerY < (obs.userData.height - 0.15)) {
+                            World3D.scene.remove(obs);
+                            World3D.obstacles.splice(i, 1);
+                            this.handleCrash();
+                            return;
+                        }
+                    }
+
+                    if (obs.position.z > 14) {
+                        World3D.scene.remove(obs);
+                        World3D.obstacles.splice(i, 1);
+                    }
+                }
+
+                // 8. Update Collectibles (Coins, Quiz Orbs, Power-ups)
+                for (let i = World3D.collectibles.length - 1; i >= 0; i--) {
+                    const item = World3D.collectibles[i];
+                    item.position.z += moveStep;
+                    item.rotation.y += dt * 3.5;
+
+                    // Magnet Attraction for Coins
+                    if (item.userData.type === 'coin' && this.powerups.magnet > 0 && item.position.z > -28 && item.position.z < 4) {
+                        item.position.x += (px - item.position.x) * Math.min(1, dt * 10);
+                        item.position.y += ((this.playerY + 1) - item.position.y) * Math.min(1, dt * 10);
+                    }
+
+                    // Pickup Detection
+                    if (Math.abs(item.position.z) < 1.1 && Math.abs(item.position.x - px) < 1.05 && Math.abs(item.position.y - (this.playerY + 1)) < 1.35) {
+                        const t = item.userData.type;
+                        World3D.scene.remove(item);
+                        World3D.collectibles.splice(i, 1);
+
+                        if (t === 'coin') {
+                            AudioEngine.playCoin();
+                            const coinVal = World3D.currentCharacterIdx === 1 ? 2 : 1; // น้องมะลิโบนัสเหรียญ
+                            this.coins += coinVal;
+                            this.score += 25 * coinVal * puMult;
+                            World3D.spawnParticleBurst(item.position, 0xfacc15, 8);
+                        } else if (t === 'quiz') {
+                            AudioEngine.playPowerup();
+                            World3D.spawnParticleBurst(item.position, 0x38bdf8, 18);
+                            this.nextQuizDistance = this.distance + 150;
+                            QuizSystem.triggerQuestion();
+                            return;
+                        } else {
+                            this.activatePowerup(t, 10);
+                            World3D.spawnParticleBurst(item.position, 0xa855f7, 16);
+                        }
+                        continue;
+                    }
+
+                    if (item.position.z > 14) {
+                        World3D.scene.remove(item);
+                        World3D.collectibles.splice(i, 1);
+                    }
+                }
+
+                this.updateParticles(dt);
+                this.updateHUD();
+            },
+
+            updateParticles(dt) {
+                for (let i = World3D.particles.length - 1; i >= 0; i--) {
+                    const pt = World3D.particles[i];
+                    pt.userData.life -= dt;
+                    pt.position.addScaledVector(pt.userData.vel, dt);
+                    pt.userData.vel.y -= 18 * dt;
+                    pt.scale.setScalar(Math.max(0.01, pt.userData.life * 1.5));
+                    if (pt.userData.life <= 0) {
+                        World3D.scene.remove(pt);
+                        World3D.particles.splice(i, 1);
+                    }
+                }
+            }
+        };
+
+        /**
+         * ========================================================================
+         * 7. UI CONTROLLER, LEADERBOARD & TEACHER MODE
+         * ========================================================================
+         */
+        const UI = {
+            screens: [
+                'screen-menu', 'screen-character', 'screen-howto',
+                'screen-hud', 'screen-question', 'screen-pause',
+                'screen-gameover', 'screen-leaderboard', 'screen-teacher'
+            ],
+
+            showScreen(id) {
+                this.screens.forEach(s => {
+                    const el = document.getElementById(s);
+                    if (el) el.classList.toggle('hidden', s !== id);
+                });
+            },
+
+            refreshMenuStats() {
+                document.getElementById('menu-highscore').textContent = DataStore.highScore.toLocaleString();
+                document.getElementById('menu-q-count').textContent = DataStore.questions.length;
+            },
+
+            showToast(msg, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const bg = type === 'achievement'
+                    ? 'bg-gradient-to-r from-amber-500 to-yellow-600 text-slate-950 font-bold border-yellow-200'
+                    : type === 'powerup'
+                        ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white border-purple-300'
+                        : 'bg-slate-800/95 text-sky-200 border-sky-400/50';
+
+                toast.className = `px-4 py-2.5 rounded-2xl border shadow-xl text-xs sm:text-sm pop-in ${bg}`;
+                toast.textContent = msg;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2600);
+            },
+
+            saveCurrentScore() {
+                const input = document.getElementById('player-name-input');
+                const name = input.value.trim() || 'นักผจญภัย ป.3';
+                const today = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+
+                DataStore.leaderboard.push({
+                    name: name,
+                    score: Math.floor(Game.score),
+                    knowledge: Game.knowledgeScore,
+                    date: today
+                });
+                DataStore.saveLeaderboard();
+
+                const btn = document.getElementById('btn-save-score');
+                btn.disabled = true;
+                btn.textContent = 'บันทึกแล้ว ✓';
+                this.showToast('บันทึกคะแนนลงตารางอันดับเรียบร้อย!', 'info');
+            },
+
+            openLeaderboard() {
+                this.renderLeaderboard();
+                this.renderAchievements();
+                this.switchLeaderboardTab('lb');
+                this.showScreen('screen-leaderboard');
+            },
+
+            switchLeaderboardTab(tab) {
+                const isLB = tab === 'lb';
+                document.getElementById('content-lb').classList.toggle('hidden', !isLB);
+                document.getElementById('content-ach').classList.toggle('hidden', isLB);
+
+                document.getElementById('tab-lb').className = isLB
+                    ? 'flex-1 py-2.5 rounded-xl font-bold text-sm bg-sky-500 text-white'
+                    : 'flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-800 text-slate-300';
+                document.getElementById('tab-ach').className = !isLB
+                    ? 'flex-1 py-2.5 rounded-xl font-bold text-sm bg-purple-500 text-white'
+                    : 'flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-800 text-slate-300';
+            },
+
+            renderLeaderboard() {
+                const box = document.getElementById('content-lb');
+                box.innerHTML = '';
+                DataStore.leaderboard.forEach((entry, index) => {
+                    const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`;
+                    const row = document.createElement('div');
+                    row.className = 'glass-card rounded-2xl p-3 flex items-center justify-between';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center font-bold text-base">${medal}</span>
+                            <div>
+                                <div class="font-bold text-white text-sm sm:text-base">${entry.name}</div>
+                                <div class="text-xs text-slate-400">ความรู้: ${entry.knowledge} XP • ${entry.date}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-lg font-extrabold text-amber-300">${entry.score.toLocaleString()}</div>
+                            <div class="text-[10px] text-slate-400">คะแนน</div>
+                        </div>
+                    `;
+                    box.appendChild(row);
+                });
+            },
+
+            renderAchievements() {
+                const box = document.getElementById('content-ach');
+                box.innerHTML = '';
+                const unlocked = DataStore.unlockedAchievements;
+                document.getElementById('ach-progress-text').textContent = `${unlocked.length}/${ACHIEVEMENTS_LIST.length}`;
+
+                ACHIEVEMENTS_LIST.forEach(ach => {
+                    const isDone = unlocked.includes(ach.id);
+                    const card = document.createElement('div');
+                    card.className = `rounded-2xl p-3.5 border flex items-center gap-3 ${isDone ? 'bg-amber-500/15 border-amber-400/50' : 'bg-slate-900/50 border-white/10 opacity-60'}`;
+                    card.innerHTML = `
+                        <div class="w-12 h-12 rounded-2xl ${isDone ? 'bg-amber-500/30' : 'bg-slate-800'} flex items-center justify-center text-2xl shrink-0">
+                            ${isDone ? ach.icon : '🔒'}
+                        </div>
+                        <div>
+                            <div class="font-bold text-sm ${isDone ? 'text-amber-300' : 'text-slate-300'}">${ach.title}</div>
+                            <div class="text-xs text-slate-400">${ach.desc}</div>
+                        </div>
+                    `;
+                    box.appendChild(card);
+                });
+            },
+
+            openTeacherMode() {
+                TeacherUI.closeForm();
+                TeacherUI.cancelConfirm();
+                TeacherUI.renderList();
+                this.showScreen('screen-teacher');
+            }
+        };
+
+        /**
+         * ========================================================================
+         * 8. TEACHER MODE CRUD & JSON IMPORT/EXPORT CONTROLLER
+         * ========================================================================
+         */
+        const TeacherUI = {
+            pendingAction: null,
+
+            renderList() {
+                const listEl = document.getElementById('teacher-q-list');
+                const search = document.getElementById('teacher-search').value.toLowerCase().trim();
+                const diffFilter = document.getElementById('teacher-filter-diff').value;
+
+                const filtered = DataStore.questions.filter(q => {
+                    const matchText = q.question.toLowerCase().includes(search) || q.category.toLowerCase().includes(search);
+                    const matchDiff = diffFilter === 'all' || q.difficulty === diffFilter;
+                    return matchText && matchDiff;
+                });
+
+                listEl.innerHTML = '';
+                if (filtered.length === 0) {
+                    listEl.innerHTML = `<div class="text-center text-slate-400 py-8">ไม่พบคำถามที่ค้นหา</div>`;
+                    return;
+                }
+
+                const labels = ['ก', 'ข', 'ค', 'ง'];
+                filtered.forEach((q, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'glass-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                    item.innerHTML = `
+                        <div class="space-y-1 flex-1">
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">#${idx + 1}</span>
+                                <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">${q.category}</span>
+                                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">${q.difficulty}</span>
+                            </div>
+                            <div class="font-bold text-white text-sm sm:text-base">${q.question}</div>
+                            <div class="text-xs text-emerald-300">เฉลย (${labels[q.answer]}): ${q.options[q.answer]}</div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="TeacherUI.openForm(${q.id})" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">
+                                <i class="fas fa-edit"></i> แก้ไข
+                            </button>
+                            <button onclick="TeacherUI.confirmDelete(${q.id})" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
+                                <i class="fas fa-trash"></i> ลบ
+                            </button>
+                        </div>
+                    `;
+                    listEl.appendChild(item);
+                });
+            },
+
+            openForm(editId = null) {
+                const box = document.getElementById('teacher-form-box');
+                box.classList.remove('hidden');
+                if (editId !== null) {
+                    const q = DataStore.questions.find(item => item.id === editId);
+                    if (!q) return;
+                    document.getElementById('teacher-form-title').textContent = 'แก้ไขคำถาม';
+                    document.getElementById('tf-id').value = q.id;
+                    document.getElementById('tf-question').value = q.question;
+                    document.getElementById('tf-category').value = q.category;
+                    document.getElementById('tf-difficulty').value = q.difficulty;
+                    document.getElementById('tf-opt0').value = q.options[0];
+                    document.getElementById('tf-opt1').value = q.options[1];
+                    document.getElementById('tf-opt2').value = q.options[2];
+                    document.getElementById('tf-opt3').value = q.options[3];
+                    document.getElementById('tf-answer').value = q.answer;
+                    document.getElementById('tf-explanation').value = q.explanation;
+                } else {
+                    document.getElementById('teacher-form-title').textContent = 'เพิ่มคำถามใหม่';
+                    document.getElementById('tf-id').value = '';
+                    document.getElementById('tf-question').value = '';
+                    document.getElementById('tf-opt0').value = '';
+                    document.getElementById('tf-opt1').value = '';
+                    document.getElementById('tf-opt2').value = '';
+                    document.getElementById('tf-opt3').value = '';
+                    document.getElementById('tf-answer').value = '0';
+                    document.getElementById('tf-explanation').value = '';
+                }
+            },
+
+            closeForm() {
+                document.getElementById('teacher-form-box').classList.add('hidden');
+            },
+
+            saveQuestion() {
+                const idVal = document.getElementById('tf-id').value;
+                const question = document.getElementById('tf-question').value.trim();
+                const category = document.getElementById('tf-category').value;
+                const difficulty = document.getElementById('tf-difficulty').value;
+                const opts = [
+                    document.getElementById('tf-opt0').value.trim(),
+                    document.getElementById('tf-opt1').value.trim(),
+                    document.getElementById('tf-opt2').value.trim(),
+                    document.getElementById('tf-opt3').value.trim()
+                ];
+                const answer = parseInt(document.getElementById('tf-answer').value, 10);
+                const explanation = document.getElementById('tf-explanation').value.trim() || 'ศึกษาเพิ่มเติมจากบทเรียนสังคมศึกษา ป.3';
+
+                if (!question || opts.some(o => !o)) {
+                    UI.showToast('กรุณากรอกคำถามและตัวเลือกให้ครบทั้ง 4 ข้อ', 'info');
+                    return;
+                }
+
+                if (idVal) {
+                    const idx = DataStore.questions.findIndex(q => q.id === parseInt(idVal, 10));
+                    if (idx !== -1) {
+                        DataStore.questions[idx] = { id: parseInt(idVal, 10), category, difficulty, question, options: opts, answer, explanation };
+                    }
+                    UI.showToast('แก้ไขคำถามสำเร็จ!', 'info');
+                } else {
+                    const newId = DataStore.questions.reduce((max, q) => Math.max(max, q.id), 0) + 1;
+                    DataStore.questions.unshift({ id: newId, category, difficulty, question, options: opts, answer, explanation });
+                    UI.showToast('เพิ่มคำถามใหม่เรียบร้อย!', 'info');
+                }
+
+                DataStore.saveQuestions();
+                this.closeForm();
+                this.renderList();
+            },
+
+            confirmDelete(id) {
+                const bar = document.getElementById('teacher-confirm-bar');
+                document.getElementById('teacher-confirm-text').textContent = 'คุณครูต้องการลบคำถามข้อนี้ใช่หรือไม่?';
+                bar.classList.remove('hidden');
+                document.getElementById('teacher-confirm-yes').onclick = () => {
+                    DataStore.questions = DataStore.questions.filter(q => q.id !== id);
+                    DataStore.saveQuestions();
+                    this.cancelConfirm();
+                    this.renderList();
+                    UI.showToast('ลบคำถามเรียบร้อยแล้ว', 'info');
+                };
+            },
+
+            confirmReset() {
+                const bar = document.getElementById('teacher-confirm-bar');
+                document.getElementById('teacher-confirm-text').textContent = 'รีเซ็ตคลังคำถามทั้งหมดกลับเป็น 80 ข้อมาตรฐานเริ่มต้น?';
+                bar.classList.remove('hidden');
+                document.getElementById('teacher-confirm-yes').onclick = () => {
+                    DataStore.resetQuestions();
+                    this.cancelConfirm();
+                    this.renderList();
+                    UI.showToast('รีเซ็ตคลังคำถาม 80 ข้อสำเร็จ!', 'info');
+                };
+            },
+
+            cancelConfirm() {
+                document.getElementById('teacher-confirm-bar').classList.add('hidden');
+            },
+
+            exportJSON() {
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(DataStore.questions, null, 2));
+                const a = document.createElement('a');
+                a.setAttribute("href", dataStr);
+                a.setAttribute("download", "social_studies_grade3_questions.json");
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                UI.showToast('ส่งออกไฟล์ JSON เรียบร้อยแล้ว!', 'info');
+            },
+
+            importJSON(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const imported = JSON.parse(e.target.result);
+                        if (Array.isArray(imported) && imported.length > 0 && imported[0].question && Array.isArray(imported[0].options)) {
+                            DataStore.questions = imported;
+                            DataStore.saveQuestions();
+                            this.renderList();
+                            UI.showToast(`นำเข้าคำถามสำเร็จ ${imported.length} ข้อ!`, 'info');
+                        } else {
+                            UI.showToast('รูปแบบไฟล์ JSON ไม่ถูกต้อง', 'info');
+                        }
+                    } catch (err) {
+                        UI.showToast('ไม่สามารถอ่านไฟล์ JSON ได้', 'info');
+                    }
+                    event.target.value = '';
+                };
+                reader.readAsText(file);
+            }
+        };
+
+        /**
+         * ========================================================================
+         * 9. INPUT HANDLERS (KEYBOARD, TOUCH SWIPE & ON-SCREEN BUTTONS)
+         * ========================================================================
+         */
+        function setupControls() {
+            // Keyboard Controls
+            window.addEventListener('keydown', (e) => {
+                if (Game.state !== 'PLAYING') return;
+                if (e.code === 'ArrowLeft' || e.code === 'KeyA') Game.moveLeft();
+                else if (e.code === 'ArrowRight' || e.code === 'KeyD') Game.moveRight();
+                else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                    e.preventDefault();
+                    Game.jump();
+                } else if (e.code === 'Escape' || e.code === 'KeyP') {
+                    Game.pause();
+                }
+            });
+
+            // On-screen Touch Buttons
+            document.getElementById('touch-left').addEventListener('pointerdown', (e) => { e.preventDefault(); Game.moveLeft(); });
+            document.getElementById('touch-right').addEventListener('pointerdown', (e) => { e.preventDefault(); Game.moveRight(); });
+            document.getElementById('touch-jump').addEventListener('pointerdown', (e) => { e.preventDefault(); Game.jump(); });
+
+            // Fullscreen Swipe Detection on Canvas
+            const canvas = document.getElementById('game-canvas');
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            canvas.addEventListener('touchend', (e) => {
+                if (Game.state !== 'PLAYING' || e.changedTouches.length === 0) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    if (dx > 28) Game.moveRight();
+                    else if (dx < -28) Game.moveLeft();
+                } else {
+                    if (dy < -28) Game.jump();
+                }
+            }, { passive: true });
+        }
+
+        /**
+         * ========================================================================
+         * 10. INITIALIZATION & ANIMATION LOOP (ON WINDOW LOAD)
+         * ========================================================================
+         */
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+            const dt = Math.min(World3D.clock.getDelta(), 0.05);
+            Game.update(dt);
+            World3D.renderer.render(World3D.scene, World3D.camera);
+        }
+
+        window.onload = function () {
+            DataStore.init();
+            UI.refreshMenuStats();
+            World3D.init();
+            setupControls();
+            animateLoop();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tropical Fishing Island — เกมตกปลาบนเกาะ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 55%, #0c4a6e 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    .scene-card {
+      width: 100%;
+      aspect-ratio: 360 / 410;
+      background: #7dd3fc;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      position: relative;
+    }
+
+    .scene-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .status-banner {
+      width: 100%;
+      min-height: 44px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.35;
+    }
+
+    .action-btn {
+      width: 100%;
+      max-width: 300px;
+      padding: 14px 22px;
+      border-radius: 16px;
+      border: 2px solid #ffffff;
+      background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.42);
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .action-btn.aiming {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.48);
+    }
+
+    .action-btn.locked {
+      background: #475569;
+      border-color: #cbd5e1;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    /* ป๊อปอัปคำถามหลังจับสัตว์น้ำได้ */
+    .quiz-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.84);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .quiz-modal.open {
+      display: flex;
+    }
+
+    .quiz-panel {
+      width: 100%;
+      max-width: 380px;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .catch-badge {
+      background: linear-gradient(90deg, #0284c7, #0ea5e9);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .category-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0369a1;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+
+    .question-text {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.4;
+      margin-bottom: 12px;
+      color: #0f172a;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      border-radius: 13px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+
+    .choice-btn.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .choice-btn.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    .feedback-box {
+      margin-top: 8px;
+      min-height: 38px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #0f766e;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .next-btn {
+      display: none;
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid #ffffff;
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
+    }
+
+    .next-btn.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <!-- แถบคะแนนและผลจับล่าสุด -->
+    <div class="hud-row">
+      <div class="hud-pill">จับได้: <span id="scoreValue">0</span> ตัว</div>
+      <div class="hud-pill">ล่าสุด: <span id="lastCatchValue">-</span></div>
+    </div>
+
+    <!-- ฉากเกม SVG -->
+    <div class="scene-card">
+      <svg id="islandScene" class="scene-svg" viewBox="0 0 360 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ฉากเกมตกปลาบนเกาะ">
+        <!-- ท้องฟ้าเปิดกว้าง (ไม่มีภูเขา) -->
+        <rect x="0" y="0" width="360" height="172" fill="#7dd3fc" />
+
+        <!-- ดวงอาทิตย์พร้อมแฉกประกายแสง -->
+        <g id="sunGroup" transform="translate(304, 48)">
+          <line x1="0" y1="-35" x2="0" y2="-23" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="0" y1="23" x2="0" y2="35" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="-35" y1="0" x2="-23" y2="0" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="23" y1="0" x2="35" y2="0" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="-25" y1="-25" x2="-16" y2="-16" stroke="#fde047" stroke-width="2.6" stroke-linecap="round" />
+          <line x1="16" y1="16" x2="25" y2="25" stroke="#fde047" stroke-width="2.6" stroke-linecap="round" />
+          <line x1="25" y1="-25" x2="16" y2="-16" stroke="#fde047" stroke-width="2.6" stroke-linecap="round" />
+          <line x1="-16" y1="16" x2="-25" y2="25" stroke="#fde047" stroke-width="2.6" stroke-linecap="round" />
+          <circle cx="0" cy="0" r="18" fill="#fef08a" stroke="#facc15" stroke-width="2.2" />
+        </g>
+
+        <!-- พื้นที่ทะเลกว้างทางขวาและล่างขวาพร้อมระลอกคลื่น -->
+        <rect x="0" y="172" width="360" height="238" fill="#0284c7" />
+        <path d="M172,204 Q192,199 212,204 T252,204" stroke="#bae6fd" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.65" />
+        <path d="M258,236 Q282,231 306,236 T342,236" stroke="#bae6fd" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.55" />
+        <path d="M168,386 Q195,381 222,386 T268,386" stroke="#bae6fd" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6" />
+        <path d="M276,396 Q302,391 328,396" stroke="#bae6fd" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.5" />
+
+        <!-- เงาใต้น้ำ 1: ปลา -->
+        <g id="shadowFish" transform="translate(215, 265)">
+          <ellipse cx="0" cy="0" rx="13" ry="6" fill="#0f172a" fill-opacity="0.38" />
+          <polygon points="12,0 19,-5 19,5" fill="#0f172a" fill-opacity="0.38" />
+        </g>
+
+        <!-- เงาใต้น้ำ 2: ปลาหมึก -->
+        <g id="shadowSquid" transform="translate(290, 292)">
+          <ellipse cx="0" cy="-3" rx="7" ry="10" fill="#0f172a" fill-opacity="0.38" />
+          <path d="M-5,5 L-7,13 M-1,6 L-2,14 M3,6 L4,14 M6,5 L9,13" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-opacity="0.38" />
+        </g>
+
+        <!-- เงาใต้น้ำ 3: กุ้ง -->
+        <g id="shadowShrimp" transform="translate(232, 345)">
+          <path d="M-12,2 Q-4,-9 8,-4 Q13,-1 15,4 L9,5 Q6,0 -2,1 Q-8,4 -12,2 Z" fill="#0f172a" fill-opacity="0.38" />
+          <line x1="-11" y1="2" x2="-17" y2="-3" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.38" />
+          <line x1="-11" y1="3" x2="-17" y2="7" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.38" />
+        </g>
+
+        <!-- เงาใต้น้ำ 4: หอย -->
+        <g id="shadowClam" transform="translate(316, 355)">
+          <path d="M-10,4 A10,9 0 0,1 10,4 Z" fill="#0f172a" fill-opacity="0.38" />
+          <line x1="-4" y1="4" x2="-6" y2="-3" stroke="#0f172a" stroke-width="1.2" stroke-opacity="0.38" />
+          <line x1="0" y1="4" x2="0" y2="-4" stroke="#0f172a" stroke-width="1.2" stroke-opacity="0.38" />
+          <line x1="4" y1="4" x2="6" y2="-3" stroke="#0f172a" stroke-width="1.2" stroke-opacity="0.38" />
+        </g>
+
+        <!-- เกาะทราย & หญ้าทางซ้าย -->
+        <ellipse cx="84" cy="290" rx="102" ry="36" fill="#67e8f9" />
+        <ellipse cx="80" cy="281" rx="90" ry="30" fill="#fde047" />
+        <ellipse cx="64" cy="269" rx="64" ry="18" fill="#22c55e" />
+        <ellipse cx="22" cy="270" rx="14" ry="8" fill="#15803d" />
+
+        <!-- ต้นมะพร้าวโค้งรับลม พร้อมใบและลูกมะพร้าว -->
+        <path d="M62,265 Q74,218 82,168" stroke="#78350f" stroke-width="8.5" fill="none" stroke-linecap="round" />
+        <path d="M64,242 L70,239 M67,220 L73,217 M71,198 L77,195" stroke="#451a03" stroke-width="2" />
+        <g transform="translate(82, 168)">
+          <path d="M0,0 Q-24,-14 -48,4 Q-22,2 0,0" fill="#16a34a" />
+          <path d="M0,0 Q-16,-24 -34,-28 Q-14,-12 0,0" fill="#22c55e" />
+          <path d="M0,0 Q14,-24 38,-22 Q16,-10 0,0" fill="#16a34a" />
+          <path d="M0,0 Q26,-12 48,6 Q22,2 0,0" fill="#22c55e" />
+          <path d="M0,0 Q20,12 34,26 Q14,10 0,0" fill="#16a34a" />
+          <circle cx="-2" cy="4" r="4.5" fill="#78350f" />
+          <circle cx="4" cy="5" r="4" fill="#92400e" />
+        </g>
+
+        <!-- ชาวเกาะเพียงคนเดียว รายละเอียดครบถ้วน -->
+        <g id="fishermanGroup">
+          <!-- ขาและเท้าเปล่าบนทราย -->
+          <rect x="98" y="242" width="10" height="20" fill="#e5b887" />
+          <rect x="112" y="242" width="10" height="20" fill="#e5b887" />
+          <ellipse cx="103" cy="263" rx="7" ry="3.5" fill="#d9a06b" />
+          <ellipse cx="117" cy="263" rx="7" ry="3.5" fill="#d9a06b" />
+
+          <!-- เสื้อชาวเกาะสีสดและผ้าคาดเอวสีแดง -->
+          <rect x="92" y="196" width="36" height="46" rx="4" fill="#ea580c" />
+          <polygon points="105,196 115,196 110,208" fill="#fef08a" />
+          <circle cx="101" cy="212" r="2.5" fill="#fde047" />
+          <circle cx="119" cy="218" r="2.5" fill="#22c55e" />
+          <circle cx="103" cy="226" r="2.5" fill="#fde047" />
+          <rect x="92" y="236" width="36" height="6" fill="#dc2626" />
+
+          <!-- แขนและมือ -->
+          <line x1="92" y1="204" x2="82" y2="224" stroke="#e5b887" stroke-width="7.5" stroke-linecap="round" />
+          <line x1="128" y1="204" x2="142" y2="219" stroke="#e5b887" stroke-width="7.5" stroke-linecap="round" />
+          <circle cx="142" cy="219" r="5" fill="#e5b887" />
+
+          <!-- คันเบ็ดและรอกหมุน -->
+          <line x1="138" y1="224" x2="147" y2="214" stroke="#1e293b" stroke-width="5" stroke-linecap="round" />
+          <line id="rodLine" x1="142" y1="219" x2="194" y2="166" stroke="#92400e" stroke-width="4.5" stroke-linecap="round" />
+          <g id="reelGroup" transform="translate(154, 207)">
+            <circle cx="0" cy="0" r="6.2" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.6" />
+            <line x1="-4" y1="0" x2="4" y2="0" stroke="#334155" stroke-width="1.6" />
+            <line x1="0" y1="-4" x2="0" y2="4" stroke="#334155" stroke-width="1.6" />
+            <line x1="2" y1="2" x2="7" y2="6" stroke="#facc15" stroke-width="2" stroke-linecap="round" />
+          </g>
+
+          <!-- ใบหน้าผิวคล้ำแดดและหมวกสานปีกกว้างคาดแถบแดง -->
+          <circle cx="110" cy="176" r="16.5" fill="#5c3a21" />
+          <circle cx="110" cy="178" r="14" fill="#e5b887" />
+          <circle cx="105" cy="176" r="2.2" fill="#0f172a" />
+          <circle cx="115" cy="176" r="2.2" fill="#0f172a" />
+          <path d="M106,183 Q110,186 114,183" stroke="#78350f" stroke-width="1.8" fill="none" stroke-linecap="round" />
+
+          <ellipse cx="110" cy="164" rx="27" ry="6.5" fill="#eab308" />
+          <path d="M98,162 Q110,148 122,162 Z" fill="#facc15" />
+          <rect x="98" y="159" width="24" height="3" fill="#dc2626" />
+        </g>
+
+        <!-- วงแหวนเล็ง -->
+        <circle id="aimRing" cx="222" cy="285" r="13" fill="none" stroke="#fde047" stroke-width="2.4" style="display:none;" />
+
+        <!-- สัญญาณตอนเหยื่อกำลังถูกตอด/ปลากินเหยื่อ -->
+        <g id="biteCueGroup" style="display:none;">
+          <circle id="biteRipple" cx="222" cy="285" r="14" fill="none" stroke="#fef08a" stroke-width="2.4" stroke-dasharray="5 3" />
+          <rect x="196" y="252" width="52" height="20" rx="6" fill="#dc2626" stroke="#ffffff" stroke-width="1.5" />
+          <text x="222" y="266" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">ตอด!</text>
+        </g>
+
+        <!-- สายเบ็ดและทุ่น -->
+        <g id="lineGroup">
+          <line id="fishingLine" x1="194" y1="166" x2="222" y2="285" stroke="#ffffff" stroke-width="2" />
+          <circle id="floatDot" cx="222" cy="285" r="7" fill="#ff2d55" />
+        </g>
+
+        <!-- สัตว์น้ำที่จับได้ขณะชูขึ้น -->
+        <g id="caughtGroup" style="display:none;">
+          <line x1="184" y1="148" x2="208" y2="122" stroke="#ffffff" stroke-width="2" />
+          <g id="caughtCreatureVisual" transform="translate(208, 122)">
+            <ellipse cx="0" cy="0" rx="15" ry="9.5" fill="#f97316" />
+            <polygon points="14,0 26,-9 26,9" fill="#ffffff" />
+            <circle cx="-6" cy="-2" r="2.2" fill="#0f172a" />
+          </g>
+          <rect x="74" y="12" width="212" height="28" rx="8" fill="#0f172a" fill-opacity="0.92" />
+          <text id="caughtBannerText" x="180" y="31" text-anchor="middle" fill="#fde047" font-size="13" font-weight="bold">จับได้: ปลาการ์ตูนส้ม!</text>
+        </g>
+
+        <!-- เกจวัดพลังเล็ง -->
+        <g id="aimBarGroup" style="display:none;">
+          <text id="aimLabel" x="278" y="183" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">พลังเล็ง 20%</text>
+          <rect x="216" y="188" width="124" height="14" rx="5" fill="#0f172a" fill-opacity="0.88" />
+          <rect id="aimFill" x="218" y="190" width="24" height="10" rx="3.5" fill="#fde047" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- ข้อความสถานะ -->
+    <div id="statusMsg" class="status-banner">กด "เริ่มเล็งหาปลา" แล้วกดอีกครั้งเพื่อเหวี่ยงเบ็ด!</div>
+
+    <!-- ปุ่มสลับโหมดเล็ง / เหวี่ยงเบ็ด -->
+    <button id="toggleCastBtn" type="button" class="action-btn">เริ่มเล็งหาปลา</button>
+  </main>
+
+  <!-- ป๊อปอัปคำถามหลังจับสัตว์น้ำ -->
+  <div id="quizModal" class="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="questionTitle">
+    <div class="quiz-panel">
+      <div id="popupCatchBanner" class="catch-badge">จับได้: ปลาการ์ตูนส้ม!</div>
+      <div id="questionCategory" class="category-label">หมวด: ฟุตบอล</div>
+      <div id="questionTitle" class="question-text"></div>
+
+      <button id="choiceBtn0" type="button" class="choice-btn"></button>
+      <button id="choiceBtn1" type="button" class="choice-btn"></button>
+      <button id="choiceBtn2" type="button" class="choice-btn"></button>
+
+      <div id="quizFeedback" class="feedback-box">เลือกคำตอบที่ถูกต้องได้เลยครับ</div>
+      <button id="nextRoundBtn" type="button" class="next-btn">ไปตกปลาต่อ</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // รายการสัตว์น้ำที่จับได้ พร้อมสีประจำตัว (ไม่มีปลาฉลาม)
+      var CATCHES = [
+        { name: "ปลาการ์ตูนส้ม", kind: "fish", mainColor: "#f97316", accentColor: "#ffffff" },
+        { name: "ปลาหมึกกล้วย", kind: "squid", mainColor: "#f472b6", accentColor: "#fbcfe8" },
+        { name: "กุ้งแชบ๊วยสีชมพู", kind: "shrimp", mainColor: "#fb7185", accentColor: "#ffe4e6" },
+        { name: "หอยเชลล์ทะเลลึก", kind: "clam", mainColor: "#fde047", accentColor: "#f59e0b" }
+      ];
+
+      // เงาใต้น้ำที่เคลื่อนไหวในทะเล (ปลา, ปลาหมึก, กุ้ง, หอย)
+      var SHADOWS = [
+        { id: "shadowFish", x: 215, y: 265, dir: 1, speed: 1.35, catchIndex: 0 },
+        { id: "shadowSquid", x: 290, y: 292, dir: -1, speed: 1.15, catchIndex: 1 },
+        { id: "shadowShrimp", x: 232, y: 345, dir: 1, speed: 1.5, catchIndex: 2 },
+        { id: "shadowClam", x: 316, y: 355, dir: -1, speed: 0.95, catchIndex: 3 }
+      ];
+
+      // คลังคำถาม 4 หมวด: ฟุตบอล, อาหาร, ท่องเที่ยว, จังหวัด
+      var QUIZ_BANK = [
+        {
+          category: "ฟุตบอล",
+          question: "ในการแข่งขันฟุตบอลปกติ แต่ละทีมมีผู้เล่นลงสนามกี่คน?",
+          options: ["1. 9 คน", "2. 11 คน", "3. 13 คน"],
+          answerIndex: 1,
+          explanation: "ฟุตบอลมาตรฐานมีผู้เล่นฝั่งละ 11 คน รวมผู้รักษาประตูครับ"
+        },
+        {
+          category: "ฟุตบอล",
+          question: "เวลาแข่งขันฟุตบอลมาตรฐานแบ่งเป็นกี่ครึ่งเวลา ครึ่งละกี่นาที?",
+          options: ["1. 2 ครึ่ง ครึ่งละ 45 นาที", "2. 3 ครึ่ง ครึ่งละ 30 นาที", "3. 2 ครึ่ง ครึ่งละ 35 นาที"],
+          answerIndex: 0,
+          explanation: "ฟุตบอลปกติแบ่งเป็น 2 ครึ่ง ครึ่งละ 45 นาทีครับ"
+        },
+        {
+          category: "ฟุตบอล",
+          question: "ผู้เล่นตำแหน่งใดที่สามารถใช้มือเล่นลูกบอลได้ภายในกรอบเขตโทษของตนเอง?",
+          options: ["1. กองหน้า", "2. ผู้รักษาประตู", "3. กองหลัง"],
+          answerIndex: 1,
+          explanation: "ผู้รักษาประตูใช้มือจับหรือปัดบอลได้เฉพาะในเขตโทษของทีมตนเองครับ"
+        },
+        {
+          category: "อาหาร",
+          question: "เมนูใดเป็นอาหารขึ้นชื่อยอดนิยมของภาคใต้?",
+          options: ["1. แกงเขียวหวาน", "2. แกงไตปลา / คั่วกลิ้ง", "3. ข้าวซอย"],
+          answerIndex: 1,
+          explanation: "แกงไตปลาและคั่วกลิ้งเป็นเมนูรสจัดขึ้นชื่อของภาคใต้ครับ"
+        },
+        {
+          category: "อาหาร",
+          question: "ข้าวซอยเป็นเมนูอาหารเอกลักษณ์ของภูมิภาคใดในประเทศไทย?",
+          options: ["1. ภาคเหนือ", "2. ภาคตะวันออก", "3. ภาคกลาง"],
+          answerIndex: 0,
+          explanation: "ข้าวซอยเป็นอาหารจานเด่นของภาคเหนือครับ"
+        },
+        {
+          category: "อาหาร",
+          question: "ส้มตำแบบดั้งเดิมใช้วัตถุดิบหลักชนิดใดในการทำเส้น?",
+          options: ["1. มะละกอดิบ", "2. ฟักทอง", "3. แคร์รอตสุก"],
+          answerIndex: 0,
+          explanation: "ส้มตำใช้เส้นมะละกอดิบสับหรือขูดเป็นหลักครับ"
+        },
+        {
+          category: "ท่องเที่ยว",
+          question: "หากต้องการดำน้ำดูปะการังและทะเลสวย ควรเดินทางไปที่ใด?",
+          options: ["1. ภูกระดึง", "2. หมู่เกาะสิมิลัน / กระบี่", "3. ดอยอ่างขาง"],
+          answerIndex: 1,
+          explanation: "หมู่เกาะสิมิลันและกระบี่มีทะเลใสและแนวปะการังที่สวยงามครับ"
+        },
+        {
+          category: "ท่องเที่ยว",
+          question: "วัดพระธาตุดอยสุเทพราชวรวิหาร เป็นสถานที่ท่องเที่ยวสำคัญของจังหวัดใด?",
+          options: ["1. เชียงใหม่", "2. อยุธยา", "3. สุราษฎร์ธานี"],
+          answerIndex: 0,
+          explanation: "พระธาตุดอยสุเทพตั้งอยู่บนดอยสุเทพ จังหวัดเชียงใหม่ครับ"
+        },
+        {
+          category: "ท่องเที่ยว",
+          question: "อุทยานประวัติศาสตร์พระนครศรีอยุธยา มีความโดดเด่นด้านใด?",
+          options: ["1. โบราณสถานสมัยกรุงศรีอยุธยา", "2. น้ำตกหินปูน", "3. ทุ่งกังหันลมชายทะเล"],
+          answerIndex: 0,
+          explanation: "อยุธยาโดดเด่นด้านโบราณสถานและมรดกทางประวัติศาสตร์ครับ"
+        },
+        {
+          category: "จังหวัด",
+          question: "จังหวัดใดอยู่ทางภาคตะวันออกเฉียงเหนือ (อีสาน)?",
+          options: ["1. นครราชสีมา", "2. ภูเก็ต", "3. เชียงราย"],
+          answerIndex: 0,
+          explanation: "นครราชสีมา (โคราช) เป็นจังหวัดใหญ่ในภาคตะวันออกเฉียงเหนือครับ"
+        },
+        {
+          category: "จังหวัด",
+          question: "จังหวัดใดเป็นจังหวัดเกาะทางฝั่งทะเลอันดามันของภาคใต้?",
+          options: ["1. ขอนแก่น", "2. ภูเก็ต", "3. ลำพูน"],
+          answerIndex: 1,
+          explanation: "ภูเก็ตเป็นจังหวัดเกาะที่มีชื่อเสียงทางฝั่งทะเลอันดามันครับ"
+        },
+        {
+          category: "จังหวัด",
+          question: "จังหวัดใดที่อำเภอแม่สายตั้งอยู่ทางตอนเหนือสุดของประเทศไทย?",
+          options: ["1. เชียงราย", "2. ตราด", "3. สงขลา"],
+          answerIndex: 0,
+          explanation: "อำเภอแม่สาย จังหวัดเชียงราย อยู่ทางเหนือสุดของประเทศไทยครับ"
+        }
+      ];
+
+      // สถานะเกม
+      var gameState = {
+        score: 0,
+        lastCatch: "-",
+        mode: "idle", // "idle" | "aiming" | "biting" | "caught"
+        aimRatio: 0.2,
+        aimDir: 1,
+        reelDeg: 0,
+        aimX: 222,
+        aimY: 285,
+        floatX: 222,
+        floatY: 285,
+        rodTipX: 194,
+        rodTipY: 166,
+        sailboatX: 265,
+        sailboatY: 198,
+        sailboatDir: 1,
+        targetShadow: null,
+        biteElapsedMs: 0,
+        biteDurationMs: 2000,
+        currentCatch: CATCHES[0],
+        currentQuestionIndex: 0,
+        remainingQuestionIndices: [],
+        answered: false
+      };
+
+      var loopInterval = null;
+      var biteTimeout = null;
+      var revealTimeout = null;
+
+      // อ้างอิง DOM ที่ต้องใช้
+      var els = {
+        scoreValue: document.getElementById("scoreValue"),
+        lastCatchValue: document.getElementById("lastCatchValue"),
+        statusMsg: document.getElementById("statusMsg"),
+        toggleCastBtn: document.getElementById("toggleCastBtn"),
+        rodLine: document.getElementById("rodLine"),
+        reelGroup: document.getElementById("reelGroup"),
+        aimRing: document.getElementById("aimRing"),
+        biteCueGroup: document.getElementById("biteCueGroup"),
+        biteRipple: document.getElementById("biteRipple"),
+        aimBarGroup: document.getElementById("aimBarGroup"),
+        aimLabel: document.getElementById("aimLabel"),
+        aimFill: document.getElementById("aimFill"),
+        lineGroup: document.getElementById("lineGroup"),
+        fishingLine: document.getElementById("fishingLine"),
+        floatDot: document.getElementById("floatDot"),
+        caughtGroup: document.getElementById("caughtGroup"),
+        caughtCreatureVisual: document.getElementById("caughtCreatureVisual"),
+        caughtBannerText: document.getElementById("caughtBannerText"),
+        quizModal: document.getElementById("quizModal"),
+        popupCatchBanner: document.getElementById("popupCatchBanner"),
+        questionCategory: document.getElementById("questionCategory"),
+        questionTitle: document.getElementById("questionTitle"),
+        choiceBtns: [
+          document.getElementById("choiceBtn0"),
+          document.getElementById("choiceBtn1"),
+          document.getElementById("choiceBtn2")
+        ],
+        quizFeedback: document.getElementById("quizFeedback"),
+        nextRoundBtn: document.getElementById("nextRoundBtn")
+      };
+
+      // สุ่มคำถามโดยไม่ซ้ำทันทีจนกว่าจะครบทุกข้อในคลัง
+      function drawNextQuestionIndex() {
+        if (gameState.remainingQuestionIndices.length === 0) {
+          for (var i = 0; i < QUIZ_BANK.length; i++) {
+            if (i !== gameState.currentQuestionIndex || QUIZ_BANK.length === 1) {
+              gameState.remainingQuestionIndices.push(i);
+            }
+          }
+        }
+        var pickPos = Math.floor(Math.random() * gameState.remainingQuestionIndices.length);
+        var nextIndex = gameState.remainingQuestionIndices[pickPos];
+        gameState.remainingQuestionIndices.splice(pickPos, 1);
+        gameState.currentQuestionIndex = nextIndex;
+        return nextIndex;
+      }
+
+      // อัปเดตพิกัดจุดเล็งบนผิวน้ำตามพลังเล็ง (0.08 - 1.0)
+      function syncAimPosition() {
+        gameState.aimX = 192 + Math.round(gameState.aimRatio * 142);
+        gameState.aimY = 256 + Math.round(gameState.aimRatio * 110);
+      }
+
+      // สร้างรูปสัตว์น้ำจำลองตอนชูขึ้นเหนือน้ำ
+      function renderCaughtCreatureArtwork(creature) {
+        var ns = "http://www.w3.org/2000/svg";
+        while (els.caughtCreatureVisual.firstChild) {
+          els.caughtCreatureVisual.removeChild(els.caughtCreatureVisual.firstChild);
+        }
+
+        if (creature.kind === "squid") {
+          var mantle = document.createElementNS(ns, "ellipse");
+          mantle.setAttribute("cx", "0");
+          mantle.setAttribute("cy", "-4");
+          mantle.setAttribute("rx", "9");
+          mantle.setAttribute("ry", "13");
+          mantle.setAttribute("fill", creature.mainColor);
+          els.caughtCreatureVisual.appendChild(mantle);
+
+          var tentacleXs = [-6, -2, 2, 6];
+          for (var i = 0; i < tentacleXs.length; i++) {
+            var leg = document.createElementNS(ns, "line");
+            leg.setAttribute("x1", String(tentacleXs[i]));
+            leg.setAttribute("y1", "7");
+            leg.setAttribute("x2", String(tentacleXs[i] * 1.3));
+            leg.setAttribute("y2", "17");
+            leg.setAttribute("stroke", creature.accentColor);
+            leg.setAttribute("stroke-width", "2.4");
+            leg.setAttribute("stroke-linecap", "round");
+            els.caughtCreatureVisual.appendChild(leg);
+          }
+        } else if (creature.kind === "shrimp") {
+          var shrimpBody = document.createElementNS(ns, "path");
+          shrimpBody.setAttribute("d", "M-14,3 Q-4,-11 10,-5 Q15,-1 17,5 L10,6 Q6,0 -3,2 Q-9,5 -14,3 Z");
+          shrimpBody.setAttribute("fill", creature.mainColor);
+          els.caughtCreatureVisual.appendChild(shrimpBody);
+
+          var antenna = document.createElementNS(ns, "line");
+          antenna.setAttribute("x1", "-13");
+          antenna.setAttribute("y1", "2");
+          antenna.setAttribute("x2", "-21");
+          antenna.setAttribute("y2", "-4");
+          antenna.setAttribute("stroke", creature.accentColor);
+          antenna.setAttribute("stroke-width", "1.8");
+          antenna.setAttribute("stroke-linecap", "round");
+          els.caughtCreatureVisual.appendChild(antenna);
+        } else if (creature.kind === "clam") {
+          var shell = document.createElementNS(ns, "path");
+          shell.setAttribute("d", "M-13,6 A13,11 0 0,1 13,6 Z");
+          shell.setAttribute("fill", creature.mainColor);
+          shell.setAttribute("stroke", creature.accentColor);
+          shell.setAttribute("stroke-width", "2");
+          els.caughtCreatureVisual.appendChild(shell);
+
+          var pearl = document.createElementNS(ns, "circle");
+          pearl.setAttribute("cx", "0");
+          pearl.setAttribute("cy", "2");
+          pearl.setAttribute("r", "4");
+          pearl.setAttribute("fill", "#ffffff");
+          els.caughtCreatureVisual.appendChild(pearl);
+        } else {
+          var tail = document.createElementNS(ns, "polygon");
+          tail.setAttribute("points", "13,0 25,-9 25,9");
+          tail.setAttribute("fill", creature.accentColor);
+          els.caughtCreatureVisual.appendChild(tail);
+
+          var fishBody = document.createElementNS(ns, "ellipse");
+          fishBody.setAttribute("cx", "0");
+          fishBody.setAttribute("cy", "0");
+          fishBody.setAttribute("rx", "15");
+          fishBody.setAttribute("ry", "9.5");
+          fishBody.setAttribute("fill", creature.mainColor);
+          els.caughtCreatureVisual.appendChild(fishBody);
+
+          var stripe = document.createElementNS(ns, "rect");
+          stripe.setAttribute("x", "-3");
+          stripe.setAttribute("y", "-8");
+          stripe.setAttribute("width", "4.5");
+          stripe.setAttribute("height", "16");
+          stripe.setAttribute("fill", creature.accentColor);
+          els.caughtCreatureVisual.appendChild(stripe);
+
+          var eye = document.createElementNS(ns, "circle");
+          eye.setAttribute("cx", "-7");
+          eye.setAttribute("cy", "-2");
+          eye.setAttribute("r", "2.2");
+          eye.setAttribute("fill", "#0f172a");
+          els.caughtCreatureVisual.appendChild(eye);
+        }
+      }
+
+      // วาดองค์ประกอบแบบไดนามิกบน SVG และอัปเดตปุ่ม/คะแนน
+      function renderSceneAndHUD() {
+        try {
+          for (var i = 0; i < SHADOWS.length; i++) {
+            var s = SHADOWS[i];
+            var shadowEl = document.getElementById(s.id);
+            if (shadowEl) {
+              shadowEl.setAttribute("transform", "translate(" + s.x.toFixed(1) + ", " + s.y.toFixed(1) + ")");
+            }
+          }
+
+          els.rodLine.setAttribute("x2", String(gameState.rodTipX));
+          els.rodLine.setAttribute("y2", String(gameState.rodTipY));
+          els.reelGroup.setAttribute("transform", "translate(154, 207) rotate(" + gameState.reelDeg + ")");
+
+          if (gameState.mode === "aiming") {
+            els.aimRing.style.display = "block";
+            els.aimRing.setAttribute("cx", String(gameState.aimX));
+            els.aimRing.setAttribute("cy", String(gameState.aimY));
+            els.aimBarGroup.style.display = "block";
+            els.aimLabel.textContent = "พลังเล็ง " + Math.round(gameState.aimRatio * 100) + "%";
+            els.aimFill.setAttribute("width", String(Math.round(120 * gameState.aimRatio)));
+          } else {
+            els.aimRing.style.display = "none";
+            els.aimBarGroup.style.display = "none";
+          }
+
+          if (gameState.mode === "biting") {
+            var bobOffset = Math.sin(gameState.biteElapsedMs * 0.025) * 4;
+            var rippleRadius = 11 + ((gameState.biteElapsedMs % 600) / 600) * 10;
+            els.biteCueGroup.style.display = "block";
+            els.biteRipple.setAttribute("cx", String(gameState.floatX));
+            els.biteRipple.setAttribute("cy", String(gameState.floatY));
+            els.biteRipple.setAttribute("r", rippleRadius.toFixed(1));
+            els.lineGroup.style.display = "block";
+            els.caughtGroup.style.display = "none";
+            els.fishingLine.setAttribute("x1", String(gameState.rodTipX));
+            els.fishingLine.setAttribute("y1", String(gameState.rodTipY));
+            els.fishingLine.setAttribute("x2", String(gameState.floatX));
+            els.fishingLine.setAttribute("y2", (gameState.floatY + bobOffset).toFixed(1));
+            els.floatDot.setAttribute("cx", String(gameState.floatX));
+            els.floatDot.setAttribute("cy", (gameState.floatY + bobOffset).toFixed(1));
+          } else if (gameState.mode === "caught") {
+            els.biteCueGroup.style.display = "none";
+            els.lineGroup.style.display = "none";
+            els.caughtGroup.style.display = "block";
+            renderCaughtCreatureArtwork(gameState.currentCatch);
+            els.caughtBannerText.textContent = "จับได้: " + gameState.currentCatch.name + "!";
+          } else {
+            els.biteCueGroup.style.display = "none";
+            els.lineGroup.style.display = "block";
+            els.caughtGroup.style.display = "none";
+            els.fishingLine.setAttribute("x1", String(gameState.rodTipX));
+            els.fishingLine.setAttribute("y1", String(gameState.rodTipY));
+            els.fishingLine.setAttribute("x2", String(gameState.floatX));
+            els.fishingLine.setAttribute("y2", String(gameState.floatY));
+            els.floatDot.setAttribute("cx", String(gameState.floatX));
+            els.floatDot.setAttribute("cy", String(gameState.floatY));
+          }
+
+          els.scoreValue.textContent = String(gameState.score);
+          els.lastCatchValue.textContent = gameState.lastCatch;
+
+          els.toggleCastBtn.className = "action-btn";
+          if (gameState.mode === "aiming") {
+            els.toggleCastBtn.textContent = "กดเหวี่ยงเบ็ดเลย!";
+            els.toggleCastBtn.classList.add("aiming");
+          } else if (gameState.mode === "biting") {
+            els.toggleCastBtn.textContent = "รอกินเหยื่อ...";
+            els.toggleCastBtn.classList.add("locked");
+          } else if (gameState.mode === "caught") {
+            els.toggleCastBtn.textContent = "กำลังชูผลจับ...";
+            els.toggleCastBtn.classList.add("locked");
+          } else {
+            els.toggleCastBtn.textContent = "เริ่มเล็งหาปลา";
+          }
+        } catch (renderErr) {
+          els.statusMsg.textContent = "เกิดข้อผิดพลาดในการวาดฉาก: " + renderErr.message;
+        }
+      }
+
+      // เคลื่อนไหวเงาใต้น้ำ อัปเดตจุดเล็ง และนับเวลารอกินเหยื่อ
+      function tickFrame() {
+        var frameMs = 45;
+
+        for (var i = 0; i < SHADOWS.length; i++) {
+          var s = SHADOWS[i];
+          if (gameState.mode === "biting" && gameState.targetShadow === s) {
+            var dx = gameState.floatX - s.x;
+            var dy = gameState.floatY - s.y;
+            s.x += dx * 0.08;
+            s.y += dy * 0.08;
+          } else {
+            var step = gameState.mode === "aiming" ? s.speed * 0.65 : s.speed;
+            s.x += s.dir * step;
+            if (s.x > 338) {
+              s.x = 338;
+              s.dir = -1;
+            } else if (s.x < 182) {
+              s.x = 182;
+              s.dir = 1;
+            }
+          }
+        }
+
+        if (gameState.mode === "aiming") {
+          gameState.aimRatio += gameState.aimDir * 0.045;
+          if (gameState.aimRatio >= 1) {
+            gameState.aimRatio = 1;
+            gameState.aimDir = -1;
+          } else if (gameState.aimRatio <= 0.08) {
+            gameState.aimRatio = 0.08;
+            gameState.aimDir = 1;
+          }
+          gameState.reelDeg = (gameState.reelDeg + 22) % 360;
+          gameState.rodTipX = 182 - Math.round(gameState.aimRatio * 10);
+          gameState.rodTipY = 154;
+          syncAimPosition();
+        } else if (gameState.mode === "biting") {
+          gameState.biteElapsedMs += frameMs;
+          gameState.reelDeg = (gameState.reelDeg + 8) % 360;
+        }
+
+        renderSceneAndHUD();
+      }
+
+      // ค้นหาเงาสัตว์น้ำที่อยู่ใกล้ตำแหน่งทุ่นที่เหวี่ยงลงไปมากที่สุด
+      function findNearestShadow(tx, ty) {
+        var nearest = null;
+        var minDist = 9999;
+
+        for (var i = 0; i < SHADOWS.length; i++) {
+          var s = SHADOWS[i];
+          var dx = s.x - tx;
+          var dy = s.y - ty;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < minDist) {
+            minDist = dist;
+            nearest = s;
+          }
+        }
+        return nearest;
+      }
+
+      // สรุปผลสัตว์น้ำที่ติดเบ็ดหลังจากปลากินเหยื่อครบเวลา
+      function completeHookAndCatch() {
+        if (gameState.mode !== "biting") return;
+
+        var target = gameState.targetShadow || SHADOWS[gameState.score % SHADOWS.length];
+        var caughtItem = CATCHES[target.catchIndex];
+        gameState.currentCatch = caughtItem;
+        gameState.lastCatch = caughtItem.name;
+        gameState.score += 1;
+        gameState.mode = "caught";
+        gameState.rodTipX = 184;
+        gameState.rodTipY = 148;
+        drawNextQuestionIndex();
+
+        els.statusMsg.textContent = "ติดเบ็ดแล้ว! จับได้ " + caughtItem.name + " (ชูผลจับ 2 วินาที)...";
+        renderSceneAndHUD();
+
+        if (revealTimeout) {
+          clearTimeout(revealTimeout);
+        }
+        // ชูสัตว์น้ำค้างไว้ 2 วินาที (2000 ms) ก่อนเปิดคำถาม
+        revealTimeout = setTimeout(function () {
+          prepareQuizModal();
+          els.quizModal.classList.add("open");
+        }, 2000);
+      }
+
+      // เตรียมข้อมูลคำถามลงในป๊อปอัป
+      function prepareQuizModal() {
+        var q = QUIZ_BANK[gameState.currentQuestionIndex];
+        gameState.answered = false;
+        els.popupCatchBanner.textContent = "จับได้: " + gameState.currentCatch.name + "!";
+        els.questionCategory.textContent = "หมวด: " + q.category;
+        els.questionTitle.textContent = q.question;
+        els.quizFeedback.textContent = "เลือกคำตอบที่ถูกต้องได้เลยครับ";
+        els.nextRoundBtn.classList.remove("visible");
+
+        for (var i = 0; i < els.choiceBtns.length; i++) {
+          var btn = els.choiceBtns[i];
+          btn.textContent = q.options[i];
+          btn.disabled = false;
+          btn.className = "choice-btn";
+        }
+      }
+
+      // สลับโหมดระหว่าง "เริ่มเล็งหาปลา" และ "กดเหวี่ยงเบ็ดเลย!"
+      function handleToggleAimOrCast() {
+        if (gameState.mode === "idle") {
+          gameState.mode = "aiming";
+          gameState.aimRatio = 0.14;
+          gameState.aimDir = 1;
+          syncAimPosition();
+          els.statusMsg.textContent = "กำลังเล็ง... กด 'กดเหวี่ยงเบ็ดเลย!' เมื่อตรงเงาสัตว์น้ำ!";
+          renderSceneAndHUD();
+        } else if (gameState.mode === "aiming") {
+          syncAimPosition();
+          gameState.floatX = gameState.aimX;
+          gameState.floatY = gameState.aimY;
+          gameState.rodTipX = 194;
+          gameState.rodTipY = 166;
+          gameState.reelDeg = (gameState.reelDeg + 150) % 360;
+          gameState.targetShadow = findNearestShadow(gameState.floatX, gameState.floatY);
+          gameState.biteElapsedMs = 0;
+          gameState.biteDurationMs = 2000;
+          gameState.mode = "biting";
+
+          els.statusMsg.textContent = "ทุ่นลงน้ำแล้ว! รอสัตว์น้ำตอดเหยื่อประมาณ 2 วินาที...";
+          renderSceneAndHUD();
+
+          if (biteTimeout) {
+            clearTimeout(biteTimeout);
+          }
+          biteTimeout = setTimeout(function () {
+            biteTimeout = null;
+            completeHookAndCatch();
+          }, gameState.biteDurationMs);
+        }
+      }
+
+      // ตรวจคำตอบในป๊อปอัป
+      function handleAnswerChoice(selectedIdx) {
+        if (gameState.answered) return;
+        gameState.answered = true;
+        var q = QUIZ_BANK[gameState.currentQuestionIndex];
+
+        for (var i = 0; i < els.choiceBtns.length; i++) {
+          els.choiceBtns[i].disabled = true;
+          if (i === q.answerIndex) {
+            els.choiceBtns[i].classList.add("correct");
+          } else if (i === selectedIdx && selectedIdx !== q.answerIndex) {
+            els.choiceBtns[i].classList.add("wrong");
+          }
+        }
+
+        if (selectedIdx === q.answerIndex) {
+          els.quizFeedback.textContent = "ถูกต้องครับ! " + q.explanation;
+        } else {
+          els.quizFeedback.textContent = "ยังไม่ถูกครับ (" + q.options[q.answerIndex] + ") — " + q.explanation;
+        }
+        els.nextRoundBtn.classList.add("visible");
+      }
+
+      // เริ่มรอบตกปลาใหม่หลังตอบคำถามเสร็จ
+      function handleNextRound() {
+        if (biteTimeout) {
+          clearTimeout(biteTimeout);
+          biteTimeout = null;
+        }
+        if (revealTimeout) {
+          clearTimeout(revealTimeout);
+          revealTimeout = null;
+        }
+        els.quizModal.classList.remove("open");
+        gameState.mode = "idle";
+        gameState.targetShadow = null;
+        gameState.biteElapsedMs = 0;
+        gameState.rodTipX = 194;
+        gameState.rodTipY = 166;
+        gameState.floatX = 222;
+        gameState.floatY = 285;
+        els.statusMsg.textContent = "กด 'เริ่มเล็งหาปลา' แล้วกดอีกครั้งเพื่อเหวี่ยงเบ็ด!";
+        renderSceneAndHUD();
+      }
+
+      // ผูกอีเวนต์ปุ่มแบบชัดเจนและไม่ซ้อน
+      els.toggleCastBtn.addEventListener("click", handleToggleAimOrCast);
+      els.nextRoundBtn.addEventListener("click", handleNextRound);
+      for (var c = 0; c < els.choiceBtns.length; c++) {
+        (function (idx) {
+          els.choiceBtns[idx].addEventListener("click", function () {
+            handleAnswerChoice(idx);
+          });
+        })(c);
+      }
+
+      // เริ่มต้นเกม
+      drawNextQuestionIndex();
+      renderSceneAndHUD();
+      loopInterval = setInterval(tickFrame, 45);
+    })();
+  </script>
+</body>
+</html>

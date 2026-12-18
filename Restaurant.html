@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>โจ๊กหม้อเดือด by นิสรีน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Design Tokens: Warm Terracotta, Glowing Amber-Gold & Cream Street-Food Palette */
+    :root {
+      --bg-cream: #fff5df;
+      --bg-amber: #f3ab50;
+      --bg-terracotta: #b8421b;
+      --bg-deep: #6b1e0c;
+      --surface-ivory: #fffdf8;
+      --ink-espresso: #2b1912;
+      --ink-mocha: #6a4a3a;
+      --gold: #d99b26;
+      --gold-bright: #ffd166;
+      --gold-soft: rgba(217, 155, 38, 0.36);
+      --shadow-soft: 0 6px 18px rgba(78, 28, 8, 0.16), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      --shadow-card: 0 3px 10px rgba(78, 28, 8, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 6%, #fffaf0 0%, var(--bg-cream) 22%, var(--bg-amber) 60%, var(--bg-terracotta) 90%, var(--bg-deep) 100%);
+      color: var(--ink-espresso);
+      font-family: "Prompt", system-ui, -apple-system, sans-serif;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(255, 214, 102, 0.35), transparent 36%),
+        radial-gradient(circle at 86% 20%, rgba(251, 146, 60, 0.32), transparent 40%),
+        radial-gradient(ellipse at 50% 52%, rgba(255, 248, 224, 0) 45%, rgba(62, 16, 5, 0.28) 100%);
+    }
+
+    /* Error Banner */
+    #errorBanner {
+      display: none;
+      position: fixed;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 300;
+      background: #7f1d1d;
+      border: 1.5px solid #fca5a5;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      gap: 8px;
+      align-items: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    #errorBanner.show { display: flex; }
+    #errorBanner button {
+      background: rgba(0, 0, 0, 0.28);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* Strictly Locked 5-Layer Vertical 100dvh Grid */
+    .game-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 6px 8px 8px;
+      display: grid;
+      grid-template-rows: auto 90px minmax(146px, 23dvh) minmax(112px, 1fr) minmax(106px, 1fr);
+      gap: 6px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* LAYER 1: Shop Header */
+    .layer-shop {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 8px;
+      padding: 5px 9px;
+      border-radius: 14px;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, #fffdf8 0%, #fff1d2 100%);
+      box-shadow: var(--shadow-soft);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .shop-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .nisreen-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 2px solid var(--gold);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #fff4e6;
+      box-shadow: 0 2px 6px rgba(194, 65, 12, 0.16);
+    }
+    .nisreen-avatar svg { width: 100%; height: 100%; display: block; }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .shop-sign {
+      display: inline-flex;
+      align-items: center;
+      background: linear-gradient(180deg, #2d1812, #180c08);
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: clamp(11.5px, 3vw, 14.5px);
+      font-weight: 800;
+      color: #fde68a;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .shop-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--ink-mocha);
+      white-space: nowrap;
+    }
+
+    .shop-stats {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      background: var(--surface-ivory);
+      border: 1.2px solid var(--gold-soft);
+      border-radius: 9px;
+      padding: 2px 6.5px;
+      font-size: clamp(9.5px, 2.2vw, 11px);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .stat-pill.cash   { color: #047857; border-color: rgba(5, 150, 105, 0.35); background: #ecfdf5; }
+    .stat-pill.served { color: #0369a1; border-color: rgba(3, 105, 161, 0.32); background: #f0f9ff; }
+    .stat-pill.combo  { color: #b45309; border-color: rgba(212, 160, 56, 0.55); background: #fffbeb; }
+
+    .mute-btn {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, #fffdf8, #f4e6cc);
+      border: 1.4px solid var(--gold);
+      color: var(--ink-espresso);
+      border-radius: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mute-btn:active { transform: scale(0.94); }
+
+    /* LAYER 2: Active Customer Order */
+    .layer-order {
+      height: 90px;
+      border-radius: 14px;
+      border: 1.5px solid var(--gold);
+      background: var(--surface-ivory);
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .order-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cust-info { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .cust-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #fff3dc;
+      border: 1.3px solid var(--gold-soft);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .cust-avatar svg { width: 22px; height: 22px; }
+
+    .cust-name {
+      font-size: clamp(12px, 2.8vw, 14px);
+      font-weight: 800;
+      color: var(--ink-espresso);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-badge {
+      font-size: 10px;
+      font-weight: 800;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid rgba(212, 160, 56, 0.55);
+      border-radius: 999px;
+      padding: 1.5px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .patience-wrap {
+      width: 100%;
+      height: 5.5px;
+      border-radius: 999px;
+      background: #efe3cf;
+      border: 1px solid rgba(106, 74, 58, 0.16);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .patience-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 0.12s linear;
+    }
+
+    .order-chips {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(180, 83, 9, 0.45) rgba(254, 243, 199, 0.6);
+      padding: 1px 6px 2px 2px;
+    }
+    .order-chips::-webkit-scrollbar { height: 3.5px; }
+    .order-chips::-webkit-scrollbar-thumb {
+      background: rgba(180, 83, 9, 0.45);
+      border-radius: 999px;
+    }
+
+    .order-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: clamp(10px, 2.2vw, 11px);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      border: 1.2px solid transparent;
+    }
+    .order-chip svg { width: 12.5px; height: 12.5px; flex-shrink: 0; }
+    .order-chip.broth-clear  { background: #fef9c3; border-color: #eab308; color: #854d0e; }
+    .order-chip.broth-tomyum { background: #ffedd5; border-color: #ea580c; color: #9a3412; }
+    .order-chip.base         { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .order-chip.top          { background: #d1fae5; border-color: #34d399; color: #065f46; }
+
+    /* LAYER 3: Claypot Cooking Station (Locked Side-by-Side) */
+    .layer-pot {
+      min-height: 0;
+      height: 100%;
+      border-radius: 14px;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, #fffdf8 0%, #fff1d4 100%);
+      padding: 6px 9px;
+      display: grid;
+      grid-template-columns: minmax(112px, 0.92fr) 1.08fr;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .toast-msg {
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 2.5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(36, 18, 12, 0.96);
+      border: 1.5px solid var(--gold-bright);
+      color: #fde68a;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.28);
+    }
+    .toast-msg.show { opacity: 1; }
+
+    .coin-popup {
+      position: absolute;
+      left: 24%;
+      top: 22%;
+      z-index: 25;
+      font-size: 16px;
+      font-weight: 800;
+      color: #b45309;
+      background: #fef9c3;
+      border: 1.5px solid var(--gold);
+      border-radius: 999px;
+      padding: 1px 8px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+      pointer-events: none;
+      animation: floatUp 0.95s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.85); opacity: 1; }
+      100% { transform: translateY(-34px) scale(1.1); opacity: 0; }
+    }
+
+    .pot-visual-col {
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .pot-svg {
+      flex: 1;
+      min-height: 0;
+      max-height: 106px;
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(66, 36, 18, 0.22));
+    }
+
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) scale(0.45); opacity: 0.85; }
+      70% { transform: translateY(-6px) scale(1.1); opacity: 1; }
+      100% { transform: translateY(-12px) scale(0.2); opacity: 0; }
+    }
+    .pot-bubble { animation: bubbleRise 1.1s ease-in-out infinite; }
+
+    @keyframes steamDrift {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      40% { opacity: 0.65; }
+      100% { transform: translateY(-16px) scale(1.25); opacity: 0; }
+    }
+    .pot-steam { animation: steamDrift 2.1s ease-out infinite; }
+
+    @keyframes flameFlicker {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.22); }
+    }
+    .pot-flame {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: flameFlicker 0.36s ease-in-out infinite;
+    }
+    .pot-flame.boost { animation: flameFlicker 0.14s ease-in-out infinite; }
+
+    .pot-current-chips {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 3px;
+      width: 100%;
+      min-height: 22px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(154, 52, 18, 0.45) rgba(255, 253, 248, 0.6);
+      padding: 0 5px 2px 2px;
+    }
+    .pot-current-chips::-webkit-scrollbar { height: 3px; }
+    .pot-current-chips::-webkit-scrollbar-thumb {
+      background: rgba(154, 52, 18, 0.45);
+      border-radius: 999px;
+    }
+    .mini-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6.5px;
+      border-radius: 999px;
+      background: #fffdf8;
+      border: 1px solid var(--gold-soft);
+      color: var(--ink-espresso);
+      white-space: nowrap;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+    }
+    .mini-chip.tomyum { background: #ffedd5; border-color: #ea580c; color: #9a3412; }
+    .mini-chip.clear  { background: #fef9c3; border-color: #eab308; color: #854d0e; }
+
+    .pot-controls-col {
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .heat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+    .heat-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .meter-label { color: var(--ink-mocha); white-space: nowrap; }
+    .meter-label.ready { color: #047857; }
+    .meter-label.warn  { color: #dc2626; }
+    .meter-pct { color: #92400e; }
+
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e5d2b5;
+      border: 1px solid rgba(106, 74, 58, 0.22);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #f59e0b, #10b981, #ef4444);
+      background-size: 300% 100%;
+      transition: width 0.14s linear, box-shadow 0.2s ease;
+    }
+    .meter-fill.burn-glow { box-shadow: 0 0 10px rgba(239, 68, 68, 0.75); }
+
+    .action-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .action-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      border-radius: 10px;
+      padding: 5px 5px;
+      font-family: inherit;
+      font-size: clamp(11.5px, 2.7vw, 13.5px);
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      white-space: nowrap;
+    }
+    .action-btn:active { transform: translateY(2px); }
+    .btn-wash  {
+      background: linear-gradient(180deg, #64748b, #475569);
+      box-shadow: 0 3px 0 #334155;
+    }
+    .btn-heat  {
+      background: linear-gradient(180deg, #f97316, #c2410c);
+      box-shadow: 0 3px 0 #9a3412;
+    }
+    .btn-serve {
+      grid-column: 1 / -1;
+      background: linear-gradient(180deg, #10b981, #047857);
+      box-shadow: 0 3px 0 #065f46;
+      font-size: clamp(12.5px, 3vw, 15px);
+      padding: 6px 5px;
+    }
+
+    /* LAYER 4: Soup (2) + Porridge Menu (8 items in 4x2) */
+    .layer-menu {
+      min-height: 0;
+      height: 100%;
+      border-radius: 14px;
+      border: 1.5px solid var(--gold);
+      background: var(--surface-ivory);
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .section-title { font-size: 11px; font-weight: 800; color: #92400e; white-space: nowrap; }
+
+    .broth-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: min(74%, 330px);
+      flex-shrink: 0;
+    }
+
+    .base-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    /* LAYER 5: Toppings (10 items in 5x2) */
+    .layer-toppings {
+      min-height: 0;
+      height: 100%;
+      border-radius: 14px;
+      border: 1.5px solid var(--gold);
+      background: var(--surface-ivory);
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .topping-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    /* Shared Buttons (NO PRICES) */
+    .item-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5px;
+      padding: 2.5px 2px;
+      border-radius: 9px;
+      border: 1.3px solid rgba(212, 160, 56, 0.34);
+      background: linear-gradient(180deg, #fffdf8, #fdf4e3);
+      color: var(--ink-espresso);
+      font-family: inherit;
+      font-size: clamp(9.5px, 2.1vw, 11px);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 4px rgba(66, 36, 18, 0.06);
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .item-btn:active { transform: scale(0.95); }
+
+    .item-btn.broth-btn {
+      flex-direction: row;
+      min-height: 34px;
+      padding: 5px 10px;
+      border-radius: 12px;
+      border-width: 1.6px;
+      font-size: clamp(11.5px, 2.9vw, 13.5px);
+      font-weight: 800;
+      gap: 6px;
+      box-shadow: 0 2.5px 6px rgba(66, 36, 18, 0.1);
+    }
+
+    .item-btn.selected-broth {
+      background: linear-gradient(180deg, #ffedd5, #fed7aa);
+      border-color: #ea580c;
+      color: #9a3412;
+      box-shadow: 0 0 0 2.5px rgba(234, 88, 12, 0.24), 0 3px 8px rgba(194, 65, 12, 0.18);
+    }
+
+    .item-btn.selected-broth {
+      background: linear-gradient(180deg, #ffedd5, #fed7aa);
+      border-color: #ea580c;
+      color: #9a3412;
+      box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.18);
+    }
+    .item-btn.selected-base {
+      background: linear-gradient(180deg, #fef3c7, #fde68a);
+      border-color: #d97706;
+      color: #92400e;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18);
+    }
+    .item-btn.selected-top {
+      background: linear-gradient(180deg, #d1fae5, #a7f3d0);
+      border-color: #059669;
+      color: #065f46;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.18);
+    }
+
+    .icon-box {
+      width: clamp(18px, 4vw, 24px);
+      height: clamp(18px, 4vw, 24px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .item-btn.broth-btn .icon-box { width: 20px; height: 20px; }
+    .icon-box svg { width: 100%; height: 100%; display: block; }
+
+    /* Start Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(43, 25, 18, 0.65);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay.hidden { display: none; }
+
+    .start-card {
+      width: min(92vw, 360px);
+      background: linear-gradient(180deg, #fffdf8, #f7ead4);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 18px 42px rgba(43, 25, 18, 0.35);
+    }
+    .start-sign {
+      display: inline-block;
+      background: #24120c;
+      border: 2px solid var(--gold-bright);
+      border-radius: 11px;
+      padding: 6px 14px;
+      color: #fde68a;
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .start-desc {
+      color: var(--ink-mocha);
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 0 0 16px;
+    }
+    .start-btn {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #10b981, #047857);
+      color: #fff;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #064e3b;
+    }
+    .start-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #064e3b; }
+  </style>
+</head>
+<body>
+  <div id="errorBanner" role="alert">
+    <span id="errorText">เกิดข้อผิดพลาด</span>
+    <button type="button" onclick="dismissError()">ปิด</button>
+  </div>
+
+  <div id="startOverlay" class="overlay">
+    <div class="start-card">
+      <div class="start-sign">โจ๊กหม้อเดือด by นิสรีน</div>
+      <p class="start-desc">
+        ตึกแถวยามเย็นพร้อมเสิร์ฟแล้วค่ะ!<br />
+        เลือก <strong>โจ๊ก</strong> + <strong>น้ำซุป</strong> + <strong>ท็อปปิ้ง</strong> ให้ตรงออเดอร์<br />
+        เร่งไฟให้เดือดพอดี ระวังอย่าให้หม้อไหม้ แล้วกด <strong>เสิร์ฟ</strong>
+      </p>
+      <button type="button" class="start-btn" onclick="startGame()">เปิดร้าน</button>
+    </div>
+  </div>
+
+  <main class="game-shell">
+    <!-- LAYER 1: Shop Header -->
+    <header class="layer-shop" aria-label="ข้อมูลร้านและแม่ค้านิสรีน">
+      <div class="shop-brand">
+        <div class="nisreen-avatar" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <rect width="100" height="100" fill="#fff4e6"/>
+            <circle cx="50" cy="36" r="30" fill="#fbbf24" opacity="0.22"/>
+            <path d="M14 68 Q10 92 50 92 Q90 92 86 68 Q78 16 50 16 Q22 16 14 68 Z" fill="#ec4899"/>
+            <path d="M26 38 Q50 18 74 38 Q70 19 50 16 Q30 19 26 38 Z" fill="#14b8a6"/>
+            <ellipse cx="50" cy="46" rx="23" ry="19" fill="#fbd3b4"/>
+            <ellipse cx="36" cy="50" rx="4.2" ry="2.8" fill="#f472b6" opacity="0.55"/>
+            <ellipse cx="64" cy="50" rx="4.2" ry="2.8" fill="#f472b6" opacity="0.55"/>
+            <circle cx="42" cy="44" r="2.4" fill="#29150e"/>
+            <circle cx="58" cy="44" r="2.4" fill="#29150e"/>
+            <path d="M42 53 Q50 61 58 53" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M24 56 Q50 72 76 56 L70 72 Q50 82 30 72 Z" fill="#be185d"/>
+            <rect x="0" y="78" width="100" height="22" fill="#9a3412"/>
+            <rect x="0" y="76" width="100" height="5" fill="#d97706"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="shop-sign">โจ๊กหม้อเดือด by นิสรีน</div>
+          <div class="shop-sub">แม่ค้านิสรีน • ต้มร้อนๆ เสิร์ฟไว</div>
+        </div>
+      </div>
+
+      <div class="shop-stats">
+        <div class="stat-pill cash">💰 <span id="statCash">0</span>฿</div>
+        <div class="stat-pill served">🥣 <span id="statServed">0</span></div>
+        <div class="stat-pill combo">🔥 x<span id="statCombo">0</span></div>
+        <button type="button" id="muteBtn" class="mute-btn" onclick="toggleMute()" aria-label="เปิด/ปิดเสียง">🔊</button>
+      </div>
+    </header>
+
+    <!-- LAYER 2: Customer Order -->
+    <section class="layer-order" aria-label="ข้อมูลออเดอร์ลูกค้า">
+      <div class="order-head">
+        <div class="cust-info">
+          <div class="cust-avatar" id="custAvatar"></div>
+          <div class="cust-name" id="custName">รอเปิดร้าน...</div>
+        </div>
+        <div class="queue-badge" id="queueBadge">คิวเหลือ 0</div>
+      </div>
+      <div class="patience-wrap">
+        <div class="patience-fill" id="patienceFill"></div>
+      </div>
+      <div class="order-chips" id="orderChips"></div>
+    </section>
+
+    <!-- LAYER 3: Claypot Station -->
+    <section class="layer-pot" id="potSection" aria-label="หม้อโจ๊กตั้งไฟและปุ่มควบคุม">
+      <div id="toastMsg" class="toast-msg"></div>
+
+      <div class="pot-visual-col">
+        <svg class="pot-svg" viewBox="0 0 240 160" aria-hidden="true">
+          <defs>
+            <linearGradient id="clayGlazeMain" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ea580c"/>
+              <stop offset="55%" stop-color="#9a3412"/>
+              <stop offset="100%" stop-color="#5c1d0c"/>
+            </linearGradient>
+          </defs>
+          <circle class="pot-steam" cx="92" cy="34" r="7" fill="#ffffff" style="animation-delay:0s"/>
+          <circle class="pot-steam" cx="120" cy="26" r="9.5" fill="#ffffff" style="animation-delay:0.7s"/>
+          <circle class="pot-steam" cx="148" cy="34" r="6.5" fill="#ffffff" style="animation-delay:1.3s"/>
+          <g id="potFlames">
+            <path class="pot-flame" d="M76 150 Q84 120 92 150 Z" fill="#f97316"/>
+            <path class="pot-flame" d="M104 152 Q120 112 136 152 Z" fill="#ef4444" style="animation-delay:0.08s"/>
+            <path class="pot-flame" d="M144 150 Q154 122 164 150 Z" fill="#facc15" style="animation-delay:0.15s"/>
+          </g>
+          <rect x="60" y="136" width="120" height="14" rx="7" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+          <path d="M52 68 Q46 132 120 136 Q194 132 188 68 Z" fill="url(#clayGlazeMain)" stroke="#431407" stroke-width="3.5"/>
+          <path d="M68 78 Q65 114 82 125" fill="none" stroke="#fdba74" stroke-width="3.5" stroke-linecap="round" opacity="0.45"/>
+          <ellipse cx="120" cy="68" rx="70" ry="17" fill="#c2410c" stroke="#431407" stroke-width="3.5"/>
+          <ellipse id="potBrothSurface" cx="120" cy="69" rx="59" ry="12" fill="#fef3c7"/>
+          <g id="potLayers"></g>
+          <circle class="pot-bubble" cx="94" cy="68" r="4" fill="#ffffff" opacity="0.85"/>
+          <circle class="pot-bubble" cx="122" cy="64" r="5" fill="#ffffff" opacity="0.92" style="animation-delay:0.35s"/>
+          <circle class="pot-bubble" cx="146" cy="69" r="3.6" fill="#ffffff" opacity="0.8" style="animation-delay:0.75s"/>
+        </svg>
+        <div class="pot-current-chips" id="potCurrentChips"></div>
+      </div>
+
+      <div class="pot-controls-col">
+        <div class="heat-box">
+          <div class="heat-meta">
+            <span id="heatLabel" class="meter-label">กำลังอุ่นหม้อ...</span>
+            <span id="heatPct" class="meter-pct">25%</span>
+          </div>
+          <div class="meter-track">
+            <div id="heatFill" class="meter-fill"></div>
+          </div>
+        </div>
+
+        <div class="action-stack">
+          <button type="button" class="action-btn btn-wash" onclick="washPot()">ล้างหม้อ</button>
+          <button type="button" class="action-btn btn-heat" onclick="boostHeat()">เร่งไฟ</button>
+          <button type="button" class="action-btn btn-serve" onclick="serveOrder()">เสิร์ฟ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAYER 4: Soup (2) + Porridge Menu (8) -->
+    <section class="layer-menu" aria-label="เมนูน้ำซุปและโจ๊ก">
+      <div class="section-head">
+        <span class="section-title">🍲 เมนูโจ๊ก</span>
+        <div id="brothRow" class="broth-row" aria-label="เลือกน้ำซุป"></div>
+      </div>
+      <div id="baseGrid" class="base-grid" aria-label="เลือกโจ๊ก 8 ชนิด"></div>
+    </section>
+
+    <!-- LAYER 5: Toppings (10) -->
+    <section class="layer-toppings" aria-label="ท็อปปิ้ง">
+      <div class="section-head">
+        <span class="section-title">✨ ท็อปปิ้ง (เลือกได้สูงสุด 4 อย่าง)</span>
+      </div>
+      <div id="toppingGrid" class="topping-grid" aria-label="เลือกท็อปปิ้ง 10 ชนิด"></div>
+    </section>
+  </main>
+
+  <script>
+    function showError(msg) {
+      const b = document.getElementById('errorBanner');
+      const t = document.getElementById('errorText');
+      if (b && t) {
+        t.textContent = msg;
+        b.classList.add('show');
+      }
+    }
+    function dismissError() {
+      const b = document.getElementById('errorBanner');
+      if (b) b.classList.remove('show');
+    }
+    window.onerror = function (message) {
+      showError(String(message || 'เกิดข้อผิดพลาดในเกม'));
+      return false;
+    };
+
+    const ART = {
+      // Soups (2)
+      clear: '<svg viewBox="0 0 28 28"><path d="M5 14 C5 20, 9 23, 14 23 C19 23, 23 20, 23 14 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1.8"/><ellipse cx="14" cy="14" rx="9" ry="3.2" fill="#fef9c3" stroke="#eab308" stroke-width="1.3"/><path d="M10 9 Q11 6 10 4" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/><path d="M16 9 Q17 6 16 4" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/></svg>',
+      tomyum: '<svg viewBox="0 0 28 28"><path d="M5 14 C5 20, 9 23, 14 23 C19 23, 23 20, 23 14 Z" fill="#ea580c" stroke="#9a3412" stroke-width="1.8"/><ellipse cx="14" cy="14" rx="9" ry="3.2" fill="#f97316" stroke="#7c2d12" stroke-width="1.2"/><circle cx="19" cy="13.5" r="3" fill="#fde047" stroke="#65a30d" stroke-width="1"/><path d="M8 14 Q11 11 13 14" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/></svg>',
+
+      // Porridge Bases (8)
+      chicken_bounce: '<svg viewBox="0 0 32 32"><path d="M11 8 C10 3 15 3 15 8 C16 3 21 3 20 8 C23 7 24 11 20 12 L11 12 Z" fill="#ef4444"/><circle cx="16" cy="18.5" r="9.5" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/><polygon points="24,17 30,19.5 24,22" fill="#f59e0b"/><circle cx="13" cy="17" r="1.5" fill="#1f120d"/><circle cx="19" cy="17" r="1.5" fill="#1f120d"/><circle cx="16" cy="23.5" r="2.2" fill="#fb7185"/></svg>',
+      shiitake:       '<svg viewBox="0 0 32 32"><rect x="13.5" y="16" width="5" height="10" rx="2.5" fill="#f5e6cc" stroke="#a16207" stroke-width="1.4"/><path d="M5 18 C5 10, 11 6, 16 6 C21 6, 27 10, 27 18 Z" fill="#7c2d12" stroke="#451a03" stroke-width="1.6"/><path d="M16 7 L16 17 M11 12 L21 12" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/></svg>',
+      chicken_mince:  '<svg viewBox="0 0 32 32"><circle cx="16" cy="17" r="10.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><path d="M11 8 C10 4 15 4 15 8 C16 4 21 4 20 8 Z" fill="#f97316"/><circle cx="12.5" cy="16" r="2" fill="#f59e0b"/><circle cx="19.5" cy="15" r="2.2" fill="#fde68a" stroke="#b45309" stroke-width="1"/><circle cx="16" cy="21" r="2" fill="#fbbf24"/></svg>',
+      beef:           '<svg viewBox="0 0 32 32"><path d="M6 15 C6 9, 13 6, 21 7 C27 8, 28 15, 25 21 C22 26, 12 26, 7 21 Z" fill="#991b1b" stroke="#450a0a" stroke-width="1.7"/><path d="M10 14 Q16 11 22 15 M11 19 Q17 17 21 21" fill="none" stroke="#fecaca" stroke-width="1.6" stroke-linecap="round"/></svg>',
+      creamy_egg:    '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="17" rx="11.5" ry="9" fill="#fde047" stroke="#ca8a04" stroke-width="1.6"/><ellipse cx="16" cy="17" rx="6.5" ry="4.5" fill="#f97316"/><circle cx="12" cy="14.5" r="1.8" fill="#fef9c3"/></svg>',
+      shrimp:         '<svg viewBox="0 0 32 32"><path d="M24 14 C27 10 25 6 21 7 C19 10 14 11 10 14 C5 17 5 22 10 25 C15 27 21 24 24 19 Z" fill="#fb7185" stroke="#be123c" stroke-width="1.6"/><path d="M11 15 Q16 12 20 15" fill="none" stroke="#ffe4e6" stroke-width="1.5" stroke-linecap="round"/><polygon points="6,23 3,26 8,26" fill="#f43f5e"/><circle cx="21.5" cy="11.5" r="1.4" fill="#1f120d"/></svg>',
+      dolly_fish:     '<svg viewBox="0 0 32 32"><path d="M25 16 L30 11 L30 21 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.3"/><ellipse cx="15" cy="16" rx="10.5" ry="7.2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/><path d="M11 13.5 Q15 11.5 19 13.5" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/><circle cx="9.5" cy="14.5" r="1.6" fill="#0f172a"/></svg>',
+      seafood:        '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.6"/><path d="M9 17 C10 12 16 11 19 14 L23 11 L23 20 L19 17 C16 20 10 20 9 17 Z" fill="#fb7185"/><circle cx="12" cy="15.5" r="1.2" fill="#fff"/></svg>',
+
+      // Toppings (10)
+      boiled_egg:     '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="9.5" ry="11.5" fill="#fffbeb" stroke="#ca8a04" stroke-width="1.5"/><circle cx="16" cy="17.5" r="5.5" fill="#fde047" stroke="#eab308" stroke-width="1.1"/></svg>',
+      century_egg:    '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="16.5" rx="9.5" ry="11.5" fill="#292019" stroke="#110c08" stroke-width="1.6"/><circle cx="16" cy="17.5" r="5.5" fill="#4d7c0f"/><circle cx="16" cy="17.5" r="2.6" fill="#facc15"/></svg>',
+      salted_egg:     '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="9.5" ry="11.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/><circle cx="16" cy="17.5" r="5.6" fill="#ea580c"/></svg>',
+      soft_egg:       '<svg viewBox="0 0 32 32"><path d="M7 18 C7 11, 13 7, 18 8 C24 9, 25 15, 23 20 C20 25, 11 24, 7 18 Z" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/><circle cx="16" cy="16.5" r="5.5" fill="#f59e0b"/></svg>',
+      minced_beef:    '<svg viewBox="0 0 32 32"><circle cx="11" cy="14" r="4.5" fill="#991b1b"/><circle cx="20" cy="13" r="5" fill="#b91c1c"/><circle cx="16" cy="21" r="5" fill="#7f1d1d"/><circle cx="11" cy="13" r="1.4" fill="#fecaca"/></svg>',
+      top_chicken:    '<svg viewBox="0 0 32 32"><circle cx="16" cy="17" r="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/><path d="M12 8 C11 4 15 4 15 8 C16 4 20 4 19 8 Z" fill="#ef4444"/><circle cx="13.5" cy="16" r="1.4" fill="#1f120d"/><circle cx="18.5" cy="16" r="1.4" fill="#1f120d"/></svg>',
+      top_dolly:      '<svg viewBox="0 0 32 32"><rect x="6" y="10" width="20" height="12" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/><path d="M10 14 L22 14 M11 18 L20 18" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/></svg>',
+      top_shrimp:     '<svg viewBox="0 0 32 32"><path d="M23 13 C26 10 24 7 20 8 C17 11 13 12 9 15 C6 18 7 23 12 24 C17 25 21 21 23 17 Z" fill="#fb7185" stroke="#be123c" stroke-width="1.5"/><circle cx="20.5" cy="11.5" r="1.3" fill="#1f120d"/></svg>',
+      top_shiitake:   '<svg viewBox="0 0 32 32"><rect x="14" y="16" width="4" height="9" rx="2" fill="#f5e6cc" stroke="#a16207" stroke-width="1.2"/><path d="M6 17 C6 10, 11 7, 16 7 C21 7, 26 10, 26 17 Z" fill="#7c2d12" stroke="#451a03" stroke-width="1.5"/></svg>',
+      youtiao:        '<svg viewBox="0 0 32 32"><path d="M6 21 L22 7 C24 5.5 27 8 25 10.5 L9 24.5 C7 26 4.5 23.5 6 21 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/><path d="M11 24 L26 11 C28 9.5 30 12 28 14.5 L13 27.5 C11 29 9 26.5 11 24 Z" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/></svg>',
+
+      // Customers
+      cust_ploy: '<svg viewBox="0 0 36 36"><circle cx="18" cy="19" r="12" fill="#fbd3b4"/><path d="M7 18 Q18 5 29 18 Q28 9 18 7 Q8 9 7 18 Z" fill="#3b1d2a"/><circle cx="14" cy="18" r="2" fill="#1f120d"/><circle cx="22" cy="18" r="2" fill="#1f120d"/><path d="M15 24 Q18 27 21 24" fill="none" stroke="#be123c" stroke-width="2" stroke-linecap="round"/></svg>',
+      cust_ton:  '<svg viewBox="0 0 36 36"><circle cx="18" cy="19" r="12" fill="#f3c6a5"/><path d="M7 15 Q18 5 29 15 Z" fill="#1e293b"/><circle cx="14" cy="18" r="2" fill="#0f172a"/><circle cx="22" cy="18" r="2" fill="#0f172a"/><path d="M14 24 Q18 26 22 24" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/></svg>',
+      cust_mint: '<svg viewBox="0 0 36 36"><circle cx="18" cy="19" r="11" fill="#fde2c8"/><circle cx="10" cy="13" r="4.5" fill="#9d174d"/><circle cx="26" cy="13" r="4.5" fill="#9d174d"/><circle cx="14" cy="18" r="1.9" fill="#1f120d"/><circle cx="22" cy="18" r="1.9" fill="#1f120d"/><circle cx="18" cy="24" r="2.2" fill="#f43f5e"/></svg>',
+      cust_sri:  '<svg viewBox="0 0 36 36"><circle cx="18" cy="19" r="11.5" fill="#f5d0b5"/><path d="M6 19 Q18 4 30 19 Q29 29 18 30 Q7 29 6 19 Z" fill="#cbd5e1" opacity="0.65"/><circle cx="14" cy="18" r="1.9" fill="#1e293b"/><circle cx="22" cy="18" r="1.9" fill="#1e293b"/><path d="M15 24 Q18 26 21 24" fill="none" stroke="#9f1239" stroke-width="2" stroke-linecap="round"/></svg>'
+    };
+
+    const BROTHS = [
+      { id: 'clear',  name: 'น้ำใส',    color: '#fef3c7', price: 0 },
+      { id: 'tomyum', name: 'น้ำต้มยำ', color: '#ea580c', price: 10 }
+    ];
+
+    const BASES = [
+      { id: 'chicken_bounce', name: 'โจ๊กไก่เด้ง',     price: 60 },
+      { id: 'shiitake',       name: 'โจ๊กเห็ดหอม',    price: 55 },
+      { id: 'chicken_mince',  name: 'โจ๊กไก่สับ',     price: 55 },
+      { id: 'beef',           name: 'โจ๊กเนื้อ',      price: 70 },
+      { id: 'creamy_egg',     name: 'โจ๊กไข่ข้น',     price: 50 },
+      { id: 'shrimp',         name: 'โจ๊กกุ้ง',       price: 70 },
+      { id: 'dolly_fish',     name: 'โจ๊กปลาดอลลี',   price: 65 },
+      { id: 'seafood',        name: 'โจ๊กทะเล',       price: 90 }
+    ];
+
+    const TOPPINGS = [
+      { id: 'boiled_egg',   name: 'ไข่ต้ม',      price: 10 },
+      { id: 'century_egg',  name: 'ไข่เยี่ยวม้า', price: 15 },
+      { id: 'salted_egg',   name: 'ไข่เค็ม',     price: 15 },
+      { id: 'soft_egg',     name: 'ไข่ลวก',      price: 10 },
+      { id: 'minced_beef',  name: 'เนื้อบด',      price: 20 },
+      { id: 'top_chicken',  name: 'ไก่เด้ง',     price: 15 },
+      { id: 'top_dolly',    name: 'ปลาดอลลี่',   price: 20 },
+      { id: 'top_shrimp',   name: 'กุ้ง',        price: 25 },
+      { id: 'top_shiitake', name: 'เห็ดหอม',     price: 15 },
+      { id: 'youtiao',      name: 'ปลาท่องโก๋',   price: 10 }
+    ];
+
+    const CUSTOMERS = [
+      { name: 'คุณพลอย',   avatar: 'cust_ploy' },
+      { name: 'พี่ต้น',     avatar: 'cust_ton' },
+      { name: 'น้องมิ้นท์', avatar: 'cust_mint' },
+      { name: 'ป้าศรี',     avatar: 'cust_sri' }
+    ];
+
+    let audioCtx = null;
+    let muted = false;
+    function toggleMute() {
+      muted = !muted;
+      const btn = document.getElementById('muteBtn');
+      if (btn) btn.textContent = muted ? '🔇' : '🔊';
+    }
+    function playTone(freq, type, duration, gainVal) {
+      if (muted) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    const state = {
+      started: false,
+      cash: 0,
+      served: 0,
+      combo: 0,
+      heat: 25,
+      potBroth: BROTHS[0],
+      potBase: null,
+      potToppings: [],
+      queue: [],
+      activeOrder: null
+    };
+    let loopTimer = null;
+    let toastTimer = null;
+
+    function createOrder() {
+      const customer = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+      const broth = BROTHS[Math.floor(Math.random() * BROTHS.length)];
+      const base = BASES[Math.floor(Math.random() * BASES.length)];
+      const topCount = 2 + Math.floor(Math.random() * 3); // 2..4 toppings
+      const toppings = [...TOPPINGS].sort(() => Math.random() - 0.5).slice(0, topCount);
+      const internalPrice = base.price + broth.price + toppings.reduce((s, t) => s + t.price, 0);
+      return { customer, broth, base, toppings, internalPrice, patience: 100 };
+    }
+
+    function showToast(msg, color = '#fde68a') {
+      const el = document.getElementById('toastMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = color;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function spawnCoinPopup(amount) {
+      const container = document.getElementById('potSection');
+      if (!container) return;
+      const pop = document.createElement('div');
+      pop.className = 'coin-popup';
+      pop.textContent = `+${amount}฿`;
+      container.appendChild(pop);
+      setTimeout(() => pop.remove(), 980);
+    }
+
+    function verifyRenderedIcons() {
+      try {
+        const nodes = document.querySelectorAll('[data-icon-check]');
+        nodes.forEach(node => {
+          const key = node.getAttribute('data-icon-check');
+          const box = node.classList.contains('icon-box') ? node : node.querySelector('.icon-box');
+          if (!key || !ART[key]) return;
+          const expected = ART[key].replace(/\s+/g, '');
+          if (box) {
+            if (box.innerHTML.replace(/\s+/g, '') !== expected) box.innerHTML = ART[key];
+          } else {
+            const svg = node.querySelector('svg');
+            if (!svg || svg.outerHTML.replace(/\s+/g, '') !== expected) {
+              const label = node.textContent || '';
+              node.innerHTML = `${ART[key]}${label}`;
+            }
+          }
+        });
+      } catch (_) {}
+    }
+
+    function renderMenus() {
+      const brothEl = document.getElementById('brothRow');
+      const baseEl = document.getElementById('baseGrid');
+      const topEl = document.getElementById('toppingGrid');
+      if (!brothEl || !baseEl || !topEl) return;
+
+      brothEl.innerHTML = BROTHS.map(b => {
+        const cls = state.potBroth.id === b.id ? 'selected-broth' : '';
+        return `<button type="button" class="item-btn broth-btn ${cls}" data-icon-check="${b.id}" onclick="selectBroth('${b.id}')">
+          <span class="icon-box">${ART[b.id]}</span><span>${b.name}</span>
+        </button>`;
+      }).join('');
+
+      baseEl.innerHTML = BASES.map(m => {
+        const cls = state.potBase && state.potBase.id === m.id ? 'selected-base' : '';
+        return `<button type="button" class="item-btn ${cls}" data-icon-check="${m.id}" onclick="selectBase('${m.id}')">
+          <span class="icon-box">${ART[m.id]}</span><span>${m.name}</span>
+        </button>`;
+      }).join('');
+
+      topEl.innerHTML = TOPPINGS.map(t => {
+        const cls = state.potToppings.some(x => x.id === t.id) ? 'selected-top' : '';
+        return `<button type="button" class="item-btn ${cls}" data-icon-check="${t.id}" onclick="toggleTopping('${t.id}')">
+          <span class="icon-box">${ART[t.id]}</span><span>${t.name}</span>
+        </button>`;
+      }).join('');
+
+      verifyRenderedIcons();
+    }
+
+    function renderPot() {
+      const surface = document.getElementById('potBrothSurface');
+      const layers = document.getElementById('potLayers');
+      const chipsEl = document.getElementById('potCurrentChips');
+      if (!surface || !layers || !chipsEl) return;
+
+      surface.setAttribute('fill', state.potBroth.color);
+      const ids = [];
+      if (state.potBase) ids.push(state.potBase.id);
+      state.potToppings.forEach(t => ids.push(t.id));
+      const slots = [[106, 54], [82, 53], [130, 53], [96, 61], [120, 61]];
+      layers.innerHTML = ids.slice(0, 5).map((id, i) => {
+        const inner = (ART[id] || '').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+        const [x, y] = slots[i];
+        return `<g transform="translate(${x},${y}) scale(0.72)">${inner}</g>`;
+      }).join('');
+
+      const brothCls = state.potBroth.id === 'tomyum' ? 'tomyum' : 'clear';
+      const chips = [];
+      if (state.potBase) chips.push(`<span class="mini-chip" title="โจ๊ก: ${state.potBase.name}">${state.potBase.name}</span>`);
+      chips.push(`<span class="mini-chip ${brothCls}" title="น้ำซุป: ${state.potBroth.name}">${state.potBroth.name}</span>`);
+      state.potToppings.forEach(t => chips.push(`<span class="mini-chip" title="ท็อปปิ้ง: ${t.name}">${t.name}</span>`));
+      chipsEl.innerHTML = chips.join('');
+    }
+
+    function renderOrder() {
+      const o = state.activeOrder;
+      const queueBadge = document.getElementById('queueBadge');
+      const custName = document.getElementById('custName');
+      const custAvatar = document.getElementById('custAvatar');
+      const orderChips = document.getElementById('orderChips');
+      const fill = document.getElementById('patienceFill');
+      if (!queueBadge || !custName || !custAvatar || !orderChips || !fill) return;
+
+      queueBadge.textContent = `คิวเหลือ ${state.queue.length}`;
+      if (!o) {
+        custName.textContent = 'รอเปิดร้าน...';
+        custAvatar.innerHTML = '';
+        orderChips.innerHTML = '';
+        return;
+      }
+      custAvatar.innerHTML = ART[o.customer.avatar] || '';
+      custName.textContent = o.customer.name;
+
+      const pct = Math.max(0, Math.round(o.patience));
+      fill.style.width = `${pct}%`;
+      if (pct > 55) fill.style.background = 'linear-gradient(90deg, #10b981, #34d399)';
+      else if (pct > 25) fill.style.background = 'linear-gradient(90deg, #f59e0b, #fbbf24)';
+      else fill.style.background = 'linear-gradient(90deg, #ef4444, #f87171)';
+
+      const brothCls = o.broth.id === 'tomyum' ? 'broth-tomyum' : 'broth-clear';
+      // Required order: [Porridge Base] -> [Soup] -> [Topping 1] -> [Topping 2] -> ... (NO summary chip)
+      orderChips.innerHTML = `
+        <span class="order-chip base" title="โจ๊ก: ${o.base.name}" data-icon-check="${o.base.id}">${ART[o.base.id]}${o.base.name}</span>
+        <span class="order-chip ${brothCls}" title="น้ำซุป: ${o.broth.name}" data-icon-check="${o.broth.id}">${ART[o.broth.id]}${o.broth.name}</span>
+        ${o.toppings.map(t => `<span class="order-chip top" title="ท็อปปิ้ง: ${t.name}" data-icon-check="${t.id}">${ART[t.id]}${t.name}</span>`).join('')}
+      `;
+      verifyRenderedIcons();
+    }
+
+    function renderStats() {
+      const cash = document.getElementById('statCash');
+      const served = document.getElementById('statServed');
+      const combo = document.getElementById('statCombo');
+      if (cash) cash.textContent = state.cash;
+      if (served) served.textContent = state.served;
+      if (combo) combo.textContent = state.combo;
+    }
+
+    function renderHeat() {
+      const fill = document.getElementById('heatFill');
+      const label = document.getElementById('heatLabel');
+      const pctEl = document.getElementById('heatPct');
+      if (!fill || !label || !pctEl) return;
+
+      const pct = Math.round(state.heat);
+      fill.style.width = `${pct}%`;
+      pctEl.textContent = `${pct}%`;
+      label.classList.remove('ready', 'warn');
+      fill.classList.remove('burn-glow');
+
+      if (pct >= 94) {
+        label.textContent = '⚠️ ระวังหม้อไหม้!';
+        label.classList.add('warn');
+        fill.classList.add('burn-glow');
+      } else if (pct >= 60) {
+        label.textContent = '🔥 เดือดพร้อมเสิร์ฟ';
+        label.classList.add('ready');
+      } else {
+        label.textContent = 'กำลังอุ่นหม้อ...';
+      }
+    }
+
+    function selectBroth(id) {
+      state.potBroth = BROTHS.find(b => b.id === id) || BROTHS[0];
+      playTone(430, 'sine', 0.07, 0.08);
+      renderMenus();
+      renderPot();
+    }
+
+    function selectBase(id) {
+      state.potBase = BASES.find(m => m.id === id) || null;
+      playTone(540, 'triangle', 0.07, 0.09);
+      renderMenus();
+      renderPot();
+    }
+
+    function toggleTopping(id) {
+      const idx = state.potToppings.findIndex(t => t.id === id);
+      if (idx >= 0) {
+        state.potToppings.splice(idx, 1);
+      } else {
+        if (state.potToppings.length >= 4) {
+          showToast('ใส่ท็อปปิ้งได้สูงสุด 4 อย่างค่ะ', '#fbbf24');
+          return;
+        }
+        const item = TOPPINGS.find(t => t.id === id);
+        if (item) state.potToppings.push(item);
+      }
+      playTone(620, 'triangle', 0.07, 0.08);
+      renderMenus();
+      renderPot();
+    }
+
+    function boostHeat() {
+      state.heat = Math.min(100, state.heat + 24);
+      playTone(320, 'sawtooth', 0.08, 0.06);
+      const flames = document.querySelectorAll('#potFlames .pot-flame');
+      flames.forEach(f => f.classList.add('boost'));
+      setTimeout(() => flames.forEach(f => f.classList.remove('boost')), 420);
+      renderHeat();
+    }
+
+    function washPot(silent = false) {
+      state.potBroth = BROTHS[0];
+      state.potBase = null;
+      state.potToppings = [];
+      state.heat = 25;
+      if (!silent) {
+        playTone(260, 'sine', 0.08, 0.07);
+        showToast('ล้างหม้อสะอาดแล้ว', '#7dd3fc');
+      }
+      renderMenus();
+      renderPot();
+      renderHeat();
+    }
+
+    function nextCustomer() {
+      if (state.queue.length < 3) state.queue.push(createOrder());
+      state.activeOrder = state.queue.shift() || createOrder();
+      renderOrder();
+    }
+
+    function serveOrder() {
+      if (!state.started || !state.activeOrder) return;
+      if (!state.potBase) {
+        playTone(180, 'sawtooth', 0.14, 0.07);
+        showToast('เลือกโจ๊กก่อนเสิร์ฟค่ะ', '#fbbf24');
+        return;
+      }
+      if (state.heat >= 94) {
+        state.combo = 0;
+        playTone(150, 'sawtooth', 0.2, 0.09);
+        showToast('หม้อไหม้! ล้างหม้อก่อนนะคะ', '#f87171');
+        renderStats();
+        return;
+      }
+
+      const o = state.activeOrder;
+      const brothOk = state.potBroth.id === o.broth.id;
+      const baseOk = state.potBase.id === o.base.id;
+      const topOk =
+        o.toppings.map(t => t.id).sort().join(',') ===
+        state.potToppings.map(t => t.id).sort().join(',');
+
+      if (brothOk && baseOk && topOk) {
+        const speedTip = o.patience >= 60 ? 15 : 0;
+        const heatTip = state.heat >= 60 ? 10 : 0;
+        const comboBonus = state.combo >= 2 ? state.combo * 5 : 0;
+        const earned = o.internalPrice + speedTip + heatTip + comboBonus;
+        state.cash += earned;
+        state.served += 1;
+        state.combo += 1;
+        playTone(880, 'sine', 0.1, 0.1);
+        setTimeout(() => playTone(1174, 'sine', 0.15, 0.1), 85);
+        spawnCoinPopup(earned);
+        showToast(`เสิร์ฟสำเร็จ +${earned}฿`, '#6ee7b7');
+        washPot(true);
+        nextCustomer();
+      } else {
+        state.combo = 0;
+        o.patience = Math.max(0, o.patience - 20);
+        playTone(170, 'sawtooth', 0.18, 0.08);
+        const reason = !brothOk ? 'น้ำซุปไม่ตรง' : (!baseOk ? 'โจ๊กไม่ตรง' : 'ท็อปปิ้งไม่ตรง');
+        showToast(`ผิดออเดอร์ (${reason})`, '#f87171');
+        renderOrder();
+      }
+      renderStats();
+    }
+
+    function startGame() {
+      const overlay = document.getElementById('startOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      state.started = true;
+      state.cash = 0;
+      state.served = 0;
+      state.combo = 0;
+      state.queue = [createOrder(), createOrder(), createOrder()];
+      washPot(true);
+      nextCustomer();
+      renderStats();
+      showToast('เปิดร้านแล้ว ลุยเลย!', '#fde68a');
+
+      if (loopTimer) clearInterval(loopTimer);
+      loopTimer = setInterval(() => {
+        if (!state.started || !state.activeOrder) return;
+        state.heat = state.potBase
+          ? Math.min(100, state.heat + 0.48)
+          : Math.max(20, state.heat - 0.15);
+
+        state.activeOrder.patience -= 0.22;
+        if (state.activeOrder.patience <= 0) {
+          state.combo = 0;
+          showToast(`${state.activeOrder.customer.name} รอไม่ไหวแล้ว`, '#f87171');
+          renderStats();
+          nextCustomer();
+        }
+        renderHeat();
+        renderOrder();
+      }, 100);
+    }
+
+    function initApp() {
+      renderMenus();
+      renderPot();
+      renderHeat();
+      renderStats();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp, { once: true });
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
